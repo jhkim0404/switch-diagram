@@ -1,4 +1,4 @@
-const CACHE_NAME = 'switch-diagram-v2';
+const CACHE_NAME = 'switch-diagram-v3';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
