@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="선로전환기 계통도">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<title>선로전환기 계통도 · 전원흐름도</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-2: #e9edf3;
+    --ink: #111827;
+    --ink-muted: #526075;
+    --border: #d5dce6;
+    --ctrl: #059669;      /* 제어전원 DC24V */
+    --motor: #dc2626;     /* 모터전원 AC110V */
+    --ind: #2563eb;       /* 표시전원 DC60V */
+    --wire-idle: #94a3b8;
+    --node-fill: #ffffff;
+    --node-stroke: #334155;
+    --accent: #0f172a;
+    --shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1017;
+      --surface: #141b26;
+      --surface-2: #1e2837;
+      --ink: #f1f5f9;
+      --ink-muted: #94a3b8;
+      --border: #2a3649;
+      --ctrl: #34d399;
+      --motor: #f87171;
+      --ind: #60a5fa;
+      --wire-idle: #475569;
+      --node-fill: #1a2332;
+      --node-stroke: #64748b;
+      --accent: #38bdf8;
+      --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    width: 100%;
+    position: relative;
+  }
+
+  /* 상단 헤더 */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+
+  .title-wrap {
+    min-width: 0;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .title-row h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .badge-ro {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .subtitle {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .icon-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* 시나리오 선택 바 */
+  .mode-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    z-index: 19;
+    flex-shrink: 0;
+  }
+  .mode-bar::-webkit-scrollbar { display: none; }
+
+  .mode-chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .mode-chip.active {
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+
+  /* 뷰포트 (SVG 팬/줌 영역) */
+  .viewport {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    background-image:
+      radial-gradient(var(--border) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .canvas-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .canvas-layer.animate-pan {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  svg#diagram {
+    display: block;
+    width: 1200px;
+    height: 820px;
+    user-select: none;
+  }
+
+  /* 전류 흐름 애니메이션 */
+  .wire-base {
+    fill: none;
+    stroke: var(--wire-idle);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.45;
+  }
+
+  .wire-flow {
+    fill: none;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 10 10;
+    animation: flowMove 0.75s linear infinite;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .wire-flow.reverse {
+    animation: flowMoveRev 0.75s linear infinite;
+  }
+
+  .wire-flow.on {
+    opacity: 1;
+  }
+
+  .wire-ctrl { stroke: var(--ctrl); }
+  .wire-motor { stroke: var(--motor); }
+  .wire-ind { stroke: var(--ind); }
+
+  @keyframes flowMove {
+    from { stroke-dashoffset: 20; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes flowMoveRev {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: 20; }
+  }
+
+  /* 클릭 가능한 노드 */
+  .node-group {
+    cursor: pointer;
+  }
+  .node-group:hover .node-box,
+  .node-group.selected .node-box {
+    stroke-width: 2.8;
+    filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.35));
+  }
+
+  .node-box {
+    fill: var(--node-fill);
+    stroke: var(--node-stroke);
+    stroke-width: 1.8;
+    rx: 8;
+    transition: stroke-width 0.15s ease;
+  }
+
+  .svg-label {
+    font-family: 'Pretendard', sans-serif;
+    fill: var(--ink);
+    font-weight: 700;
+  }
+  .svg-sub {
+    font-family: 'JetBrains Mono', monospace, sans-serif;
+    fill: var(--ink-muted);
+    font-weight: 600;
+  }
+  .svg-term {
+    font-family: 'JetBrains Mono', monospace, sans-serif;
+    fill: var(--ink-muted);
+    font-size: 9.5px;
+    font-weight: 600;
+  }
+
+  /* 하단 안내 토스트 (서툰 사용자용 직관적 가이드) */
+  .guide-pill {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    box-shadow: var(--shadow);
+    z-index: 16;
+    white-space: nowrap;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 범례 & 줌 컨트롤 */
+  .legend {
+    position: absolute;
+    left: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    box-shadow: var(--shadow);
+    z-index: 15;
+    pointer-events: none;
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .leg-dot {
+    width: 12px;
+    height: 3.5px;
+    border-radius: 2px;
+  }
+
+  .zoom-controls {
+    position: absolute;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 15;
+  }
+
+  .z-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .z-btn.small { font-size: 11px; }
+
+  /* 근거 팝업 (모바일 바텀시트) */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 72dvh;
+    background: var(--surface);
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+    border-top: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    z-index: 50;
+    transform: translateY(105%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .sheet.open {
+    transform: translateY(0);
+  }
+
+  @media (min-width: 760px) {
+    .sheet {
+      left: auto;
+      right: 18px;
+      bottom: 18px;
+      width: 400px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+  }
+
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    margin: 10px auto 4px;
+    flex-shrink: 0;
+  }
+
+  .sheet-head {
+    padding: 8px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .sheet-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+
+  .sheet-head h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .sheet-close {
+    border: none;
+    background: var(--surface-2);
+    color: var(--ink);
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    font-size: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sheet-body {
+    padding: 12px 16px;
+    overflow-y: auto;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .info-block {
+    margin-bottom: 12px;
+  }
+  .info-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .basis-box {
+    background: var(--surface-2);
+    border-left: 3px solid var(--ind);
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+  }
+
+  .term-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .term-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  /* 열람 제한 잠금 화면 오버레이 */
+  .lock-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .lock-overlay.open {
+    display: flex;
+  }
+  .lock-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .lock-card h3 { margin: 8px 0 6px; font-size: 17px; }
+  .lock-card p { margin: 0 0 14px; font-size: 13px; color: var(--ink-muted); line-height: 1.45; }
+  .lock-input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 15px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .lock-btn {
+    width: 100%;
+    padding: 11px;
+    border-radius: 10px;
+    border: none;
+    background: var(--ind);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lock-err {
+    color: var(--motor);
+    font-size: 12px;
+    margin-top: 8px;
+    min-height: 16px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-wrap">
+      <div class="title-row">
+        <h1>⚡ 선로전환기 전원·제어 계통도</h1>
+        <span class="badge-ro">읽기 전용</span>
+      </div>
+      <div class="subtitle">핀치/드래그로 확대·이동 · 설비를 누르면 근거 팝업</div>
+    </div>
+    <div class="top-actions">
+      <button id="topFitBtn" class="icon-btn" type="button">🗺️ 전체보기</button>
+    </div>
+  </header>
+
+  <div class="mode-bar" role="tablist">
+    <button class="mode-chip active" data-mode="all">🗺️ 전체 도면</button>
+    <button class="mode-chip" data-mode="ctrl">🟢 제어계통 (DC24V)</button>
+    <button class="mode-chip" data-mode="moving">🔴 모터동력 (AC110V)</button>
+    <button class="mode-chip" data-mode="ind">🔵 표시계통 (DC60V)</button>
+    <button class="mode-chip" data-mode="right">➡️ RIGHT(+) 정위</button>
+    <button class="mode-chip" data-mode="left">⬅️ LEFT(-) 반위</button>
+  </div>
+
+  <div id="viewport" class="viewport">
+    <div id="guidePill" class="guide-pill">👆 위 버튼으로 계통 자동확대 · 설비 누르면 근거 팝업</div>
+    <div id="canvasLayer" class="canvas-layer">
+      <svg id="diagram" viewBox="0 0 1200 820" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrCtrl" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ctrl)"/>
+          </marker>
+          <marker id="arrMotor" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--motor)"/>
+          </marker>
+          <marker id="arrInd" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ind)"/>
+          </marker>
+        </defs>
+
+        <!-- 구역 경계 박스 (점선) -->
+        <rect x="30" y="95" width="1140" height="390" rx="12" fill="none" stroke="var(--border)" stroke-width="1.6" stroke-dasharray="6 5"/>
+        <text x="44" y="114" class="svg-sub" font-size="11">기계실 · 계전기실 (제어부 / 전원부 / 표시계전기)</text>
+
+        <rect x="440" y="515" width="730" height="275" rx="12" fill="none" stroke="var(--border)" stroke-width="1.6" stroke-dasharray="6 5"/>
+        <text x="454" y="534" class="svg-sub" font-size="11">현장 선로전환기 (모터 M · NFB · S/W · WR · 회로제어기)</text>
+
+        <!-- ==================== 배선 (BASE + FLOW) ==================== -->
+        <!-- 1. 제어전원 DC24V -> STEKOP 제어 & WR 코일 -->
+        <!-- + (X2-10) -> 분기 -> R1/L1/R2/L2 -> X3-3/4/2/6/5/7 -> WR -->
+        <path class="wire-base" d="M 390 55 L 390 485 L 495 485 L 495 570"/>
+        <path class="wire-flow wire-ctrl" data-groups="all ctrl right left moving" d="M 390 55 L 390 485 L 495 485 L 495 570"/>
+
+        <path class="wire-base" d="M 455 55 L 455 485 L 545 485 L 545 570"/>
+        <path class="wire-flow wire-ctrl reverse" data-groups="all ctrl right left moving" d="M 455 55 L 455 485 L 545 485 L 545 570"/>
+
+        <!-- 제어전원 +24 -> STEKOP 제어 / 전환보조계전기 -->
+        <path class="wire-base" d="M 390 120 L 65 120 L 65 445 L 115 445"/>
+        <path class="wire-flow wire-ctrl" data-groups="all ctrl right left" d="M 390 120 L 65 120 L 65 445 L 115 445"/>
+
+        <path class="wire-base" d="M 225 120 L 225 385 L 225 445 L 185 445"/>
+        <path class="wire-flow wire-ctrl" data-groups="all ctrl right left" d="M 225 120 L 225 385 L 225 445 L 185 445"/>
+
+        <!-- R1/L1/R2/L2 코일 라인 -->
+        <path class="wire-base" d="M 225 180 L 295 180 L 295 360 L 225 360"/>
+        <path class="wire-flow wire-ctrl" data-groups="all ctrl right left" d="M 225 180 L 295 180 L 295 360 L 225 360"/>
+
+        <!-- 2. 모터전원 AC110V (L/N -> HS1/HS2 -> X3-1/X3-8 -> C/D -> NFB/SW -> 모터 M) -->
+        <!-- L선 (AC110V -> X3-1 -> C -> NFB -> NC/RC -> E/F -> M) -->
+        <path class="wire-base" d="M 595 55 L 595 485 L 655 485 L 655 605 L 655 725 L 705 725"/>
+        <path class="wire-flow wire-motor" data-groups="all moving" d="M 595 55 L 595 485 L 655 485 L 655 605 L 655 725 L 705 725"/>
+
+        <!-- RC 분기 -> 모터 F -->
+        <path class="wire-base" d="M 655 605 L 755 605 L 755 725 L 725 725"/>
+        <path class="wire-flow wire-motor" data-groups="all moving" d="M 655 605 L 755 605 L 755 725 L 725 725"/>
+
+        <!-- N선 (모터 D -> S/W -> X3-8 -> 전류감시 -> N) -->
+        <path class="wire-base" d="M 705 745 L 705 765 L 795 765 L 795 485 L 735 485 L 735 55"/>
+        <path class="wire-flow wire-motor" data-groups="all moving" d="M 705 745 L 705 765 L 795 765 L 795 485 L 735 485 L 735 55"/>
+
+        <!-- 3. 전류감시 CT -> STEKOP 제어 (HS1/HB2 동작상태표시) -->
+        <path class="wire-base" d="M 755 340 L 820 340 L 820 405 L 195 405 L 195 315"/>
+        <path class="wire-flow wire-ctrl" data-groups="all moving" d="M 755 340 L 820 340 L 820 405 L 195 405 L 195 315"/>
+
+        <!-- 4. 표시전원 DC24V -> DC60Vx2 -> 표시계전기 M2/M1 -> 현장 표시접점 -> STEKOP 표시 -->
+        <path class="wire-base" d="M 885 55 L 885 130"/>
+        <path class="wire-flow wire-ind" data-groups="all ind right left" d="M 885 55 L 885 130"/>
+
+        <path class="wire-base" d="M 940 55 L 940 130"/>
+        <path class="wire-flow wire-ind reverse" data-groups="all ind right left" d="M 940 55 L 940 130"/>
+
+        <!-- DC60V -> M2, M1 -->
+        <path class="wire-base" d="M 885 190 L 885 225 L 1005 225 L 1005 265"/>
+        <path class="wire-flow wire-ind" data-groups="all ind right left" d="M 885 190 L 885 225 L 1005 225 L 1005 265"/>
+
+        <path class="wire-base" d="M 940 190 L 940 212 L 1110 212 L 1110 265"/>
+        <path class="wire-flow wire-ind" data-groups="all ind right left" d="M 940 190 L 940 212 L 1110 212 L 1110 265"/>
+
+        <!-- M2, M1 <-> STEKOP 표시 -->
+        <path class="wire-base" d="M 1005 265 L 1005 110 L 1035 110 L 1035 75"/>
+        <path class="wire-flow wire-ind" data-groups="all ind right left" d="M 1005 265 L 1005 110 L 1035 110 L 1035 75"/>
+
+        <path class="wire-base" d="M 1110 265 L 1110 110 L 1085 110 L 1085 75"/>
+        <path class="wire-flow wire-ind" data-groups="all ind right left" d="M 1110 265 L 1110 110 L 1085 110 L 1085 75"/>
+
+        <!-- M2, M1 -> 현장 표시접점 왕복 -->
+        <path class="wire-base" d="M 1005 335 L 1005 565 L 860 565 L 860 660 L 1135 660 L 1135 335 L 1110 335"/>
+        <path class="wire-flow wire-ind" data-groups="all ind right" d="M 1005 335 L 1005 565 L 860 565 L 860 660 L 1135 660 L 1135 335 L 1110 335"/>
+
+        <path class="wire-base" d="M 1020 335 L 1020 580 L 895 580 L 895 735 L 1115 735 L 1115 335"/>
+        <path class="wire-flow wire-ind" data-groups="all ind left" d="M 1020 335 L 1020 580 L 895 580 L 895 735 L 1115 735 L 1115 335"/>
+
+        <!-- ==================== 설비 노드 (클릭 시 팝업) ==================== -->
+        <!-- 1. 제어전원 DC24V -->
+        <g class="node-group" data-node="ctrl_pwr">
+          <rect class="node-box" x="355" y="15" width="130" height="45"/>
+          <text x="420" y="34" text-anchor="middle" class="svg-label" font-size="12">제어전원</text>
+          <text x="420" y="50" text-anchor="middle" class="svg-sub" font-size="11" style="fill:var(--ctrl)">DC 24V (+ / -)</text>
+        </g>
+
+        <!-- 2. 모터전원 AC110V -->
+        <g class="node-group" data-node="motor_pwr">
+          <rect class="node-box" x="570" y="12" width="185" height="50" style="stroke:var(--motor)"/>
+          <text x="662" y="33" text-anchor="middle" class="svg-label" font-size="12.5">모터전원</text>
+          <text x="662" y="50" text-anchor="middle" class="svg-sub" font-size="11.5" style="fill:var(--motor)">AC 110V (L / N)</text>
+        </g>
+
+        <!-- 3. 표시전원 DC24V -->
+        <g class="node-group" data-node="ind_pwr">
+          <rect class="node-box" x="845" y="12" width="130" height="50" style="stroke:var(--ind)"/>
+          <text x="910" y="33" text-anchor="middle" class="svg-label" font-size="12">표시전원</text>
+          <text x="910" y="50" text-anchor="middle" class="svg-sub" font-size="11" style="fill:var(--ind)">DC 24V (+ / -)</text>
+        </g>
+
+        <!-- 4. STEKOP 표시 -->
+        <g class="node-group" data-node="stekop_ind">
+          <rect class="node-box" x="1000" y="14" width="155" height="62"/>
+          <text x="1077" y="34" text-anchor="middle" class="svg-label" font-size="12">STEKOP 표시</text>
+          <text x="1077" y="50" text-anchor="middle" class="svg-sub" font-size="10">CH2 [1][2] · CH1 [2][1]</text>
+          <text x="1077" y="65" text-anchor="middle" class="svg-term">22·19·16·18·21·9·5·6</text>
+        </g>
+
+        <!-- 5. 전환보조계전기 동작상태표시 -->
+        <g class="node-group" data-node="aux_relay">
+          <rect class="node-box" x="82" y="138" width="245" height="235"/>
+          <text x="204" y="162" text-anchor="middle" class="svg-label" font-size="12.5">전환보조계전기 동작상태표시</text>
+          <text x="204" y="182" text-anchor="middle" class="svg-sub" font-size="10.5">R / L · HB2 / HS1 · LED</text>
+          <circle cx="145" cy="218" r="14" fill="var(--surface-2)" stroke="var(--ctrl)" stroke-width="1.6"/>
+          <text x="145" y="222" text-anchor="middle" class="svg-label" font-size="11">R</text>
+          <circle cx="145" cy="256" r="14" fill="var(--surface-2)" stroke="var(--ctrl)" stroke-width="1.6"/>
+          <text x="145" y="260" text-anchor="middle" class="svg-label" font-size="11">L</text>
+          <circle cx="245" cy="218" r="14" fill="var(--surface-2)" stroke="var(--node-stroke)" stroke-width="1.5"/>
+          <text x="245" y="222" text-anchor="middle" class="svg-label" font-size="10">R1/R2</text>
+          <circle cx="245" cy="256" r="14" fill="var(--surface-2)" stroke="var(--node-stroke)" stroke-width="1.5"/>
+          <text x="245" y="260" text-anchor="middle" class="svg-label" font-size="10">L1/L2</text>
+          <rect x="115" y="290" width="180" height="34" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="205" y="311" text-anchor="middle" class="svg-sub" font-size="10.5">HB2(2) · HS1(1) 감시</text>
+          <text x="205" y="352" text-anchor="middle" class="svg-term">단자: 4 · 25 · 13 · 14 · 12 · 15 · 2 · 24 · 23</text>
+        </g>
+
+        <!-- 6. STEKOP 제어 -->
+        <g class="node-group" data-node="stekop_ctrl">
+          <rect class="node-box" x="75" y="418" width="175" height="58"/>
+          <text x="162" y="440" text-anchor="middle" class="svg-label" font-size="12.5">STEKOP 제어</text>
+          <text x="162" y="458" text-anchor="middle" class="svg-sub" font-size="10.5">CH2 [1][2] · CH1 [2][1]</text>
+        </g>
+
+        <!-- 7. 전류감시 (CT) -->
+        <g class="node-group" data-node="ct_monitor">
+          <rect class="node-box" x="615" y="295" width="145" height="82" style="stroke:var(--motor)"/>
+          <text x="687" y="320" text-anchor="middle" class="svg-label" font-size="12.5">전류감시 (CT)</text>
+          <text x="687" y="340" text-anchor="middle" class="svg-sub" font-size="10.5">모터 부하전류 검출</text>
+          <text x="687" y="358" text-anchor="middle" class="svg-term">브리지 정류 → (1)(2) 출력</text>
+        </g>
+
+        <!-- 8. DC 24V -> DC 60V x 2 컨버터 -->
+        <g class="node-group" data-node="dc60_conv">
+          <rect class="node-box" x="850" y="130" width="125" height="62" style="stroke:var(--ind)"/>
+          <text x="912" y="152" text-anchor="middle" class="svg-label" font-size="12">DC 24V</text>
+          <text x="912" y="172" text-anchor="middle" class="svg-sub" font-size="11.5" style="fill:var(--ind)">→ DC60V × 2</text>
+        </g>
+
+        <!-- 9. 표시계전기 M2 / M1 -->
+        <g class="node-group" data-node="ind_relay">
+          <rect class="node-box" x="955" y="265" width="195" height="72" style="stroke:var(--ind)"/>
+          <text x="1052" y="290" text-anchor="middle" class="svg-label" font-size="12.5">표시계전기 (M2 · M1)</text>
+          <text x="1052" y="310" text-anchor="middle" class="svg-sub" font-size="10.5">정위(N) · 반위(R) 표시 여자</text>
+          <text x="1052" y="326" text-anchor="middle" class="svg-term">X4-10 · X4-12 · X4-11 · X4-9</text>
+        </g>
+
+        <!-- 10. 회로제어기 접점구성 -->
+        <g class="node-group" data-node="circuit_ctrl">
+          <rect class="node-box" x="30" y="515" width="380" height="275"/>
+          <text x="220" y="540" text-anchor="middle" class="svg-label" font-size="13">회로제어기 접점구성</text>
+
+          <!-- RIGHT(+) -->
+          <g id="cc-right">
+            <rect x="46" y="556" width="106" height="216" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="99" y="576" text-anchor="middle" class="svg-label" font-size="11">RIGHT(+) 방향</text>
+            <rect x="56" y="588" width="86" height="36" rx="4" fill="#10b981" fill-opacity="0.22" stroke="#059669"/>
+            <text x="99" y="610" text-anchor="middle" class="svg-sub" font-size="10.5">RC [5·B / 2·G]</text>
+            <rect x="56" y="632" width="86" height="36" rx="4" fill="var(--surface)" stroke="var(--border)"/>
+            <text x="99" y="654" text-anchor="middle" class="svg-sub" font-size="10.5">N [9·10 / 5·4]</text>
+            <rect x="56" y="676" width="86" height="36" rx="4" fill="#10b981" fill-opacity="0.22" stroke="#059669"/>
+            <text x="99" y="698" text-anchor="middle" class="svg-sub" font-size="10.5">R [6·3 / 7·8]</text>
+            <rect x="56" y="720" width="86" height="36" rx="4" fill="var(--surface)" stroke="var(--border)"/>
+            <text x="99" y="742" text-anchor="middle" class="svg-sub" font-size="10.5">NC [1·G / 6·A]</text>
+          </g>
+
+          <!-- 전환중 -->
+          <g id="cc-moving">
+            <rect x="167" y="556" width="106" height="216" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="220" y="576" text-anchor="middle" class="svg-label" font-size="11">전환중</text>
+            <rect x="177" y="588" width="86" height="36" rx="4" fill="#10b981" fill-opacity="0.22" stroke="#059669"/>
+            <text x="220" y="610" text-anchor="middle" class="svg-sub" font-size="10.5">RC [5·B / 2·G]</text>
+            <rect x="177" y="632" width="86" height="36" rx="4" fill="var(--surface)" stroke="var(--border)"/>
+            <text x="220" y="654" text-anchor="middle" class="svg-sub" font-size="10.5">N [9·10 / 5·4]</text>
+            <rect x="177" y="676" width="86" height="36" rx="4" fill="var(--surface)" stroke="var(--border)"/>
+            <text x="220" y="698" text-anchor="middle" class="svg-sub" font-size="10.5">R [6·3 / 7·8]</text>
+            <rect x="177" y="720" width="86" height="36" rx="4" fill="#10b981" fill-opacity="0.22" stroke="#059669"/>
+            <text x="220" y="742" text-anchor="middle" class="svg-sub" font-size="10.5">NC [1·G / 6·A]</text>
+          </g>
+
+          <!-- LEFT(-) -->
+          <g id="cc-left">
+            <rect x="288" y="556" width="106" height="216" rx="8" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="341" y="576" text-anchor="middle" class="svg-label" font-size="11">LEFT(-) 방향</text>
+            <rect x="298" y="588" width="86" height="36" rx="4" fill="var(--surface)" stroke="var(--border)"/>
+            <text x="341" y="610" text-anchor="middle" class="svg-sub" font-size="10.5">RC [5·B / 2·G]</text>
+            <rect x="298" y="632" width="86" height="36" rx="4" fill="#10b981" fill-opacity="0.22" stroke="#059669"/>
+            <text x="341" y="654" text-anchor="middle" class="svg-sub" font-size="10.5">N [9·10 / 5·4]</text>
+            <rect x="298" y="676" width="86" height="36" rx="4" fill="var(--surface)" stroke="var(--border)"/>
+            <text x="341" y="698" text-anchor="middle" class="svg-sub" font-size="10.5">R [6·3 / 7·8]</text>
+            <rect x="298" y="720" width="86" height="36" rx="4" fill="#10b981" fill-opacity="0.22" stroke="#059669"/>
+            <text x="341" y="742" text-anchor="middle" class="svg-sub" font-size="10.5">NC [1·G / 6·A]</text>
+          </g>
+        </g>
+
+        <!-- 11. WR 코일(전자석) -->
+        <g class="node-group" data-node="wr_coil">
+          <rect class="node-box" x="455" y="570" width="150" height="175"/>
+          <text x="530" y="594" text-anchor="middle" class="svg-label" font-size="12.5">WR (전자석 코일)</text>
+          <text x="530" y="616" text-anchor="middle" class="svg-sub" font-size="10.5">N2 · N4 · N3 · N1</text>
+          <text x="530" y="636" text-anchor="middle" class="svg-sub" font-size="10.5">C2 · C4 · C3 · C1</text>
+          <text x="530" y="656" text-anchor="middle" class="svg-sub" font-size="10.5">R2 · R4 · R3 · R1</text>
+          <rect x="475" y="676" width="110" height="44" rx="8" fill="#06b6d4" fill-opacity="0.18" stroke="#0891b2" stroke-width="1.6"/>
+          <text x="530" y="703" text-anchor="middle" class="svg-label" font-size="12">코일 (전자석)</text>
+        </g>
+
+        <!-- 12. 모터 M & NFB & S/W -->
+        <g class="node-group" data-node="motor_unit">
+          <rect class="node-box" x="630" y="570" width="185" height="205" style="stroke:var(--motor)"/>
+          <text x="722" y="593" text-anchor="middle" class="svg-label" font-size="12">구동부 (NFB · S/W · M)</text>
+          <rect x="645" y="608" width="60" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="675" y="625" text-anchor="middle" class="svg-sub" font-size="10">N.F.B</text>
+          <rect x="740" y="608" width="60" height="26" rx="5" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="770" y="625" text-anchor="middle" class="svg-sub" font-size="10">S/W</text>
+          <text x="722" y="656" text-anchor="middle" class="svg-term">NC(G-A)/WR(R1) · RC(G-B)/WR(N2-C2)</text>
+          <circle cx="715" cy="715" r="28" fill="var(--surface-2)" stroke="var(--motor)" stroke-width="2.4"/>
+          <text x="715" y="721" text-anchor="middle" class="svg-label" font-size="18">M</text>
+          <text x="672" y="720" class="svg-term">E</text>
+          <text x="752" y="720" class="svg-term">F</text>
+          <text x="715" y="758" text-anchor="middle" class="svg-term">D (공통 귀선)</text>
+        </g>
+
+        <!-- 13. 현장 표시접점 (WR / N / R / NC / RC) -->
+        <g class="node-group" data-node="field_ind">
+          <rect class="node-box" x="845" y="570" width="305" height="205" style="stroke:var(--ind)"/>
+          <text x="997" y="594" text-anchor="middle" class="svg-label" font-size="12.5">현장 표시 접점 회로</text>
+          <text x="997" y="616" text-anchor="middle" class="svg-sub" font-size="10.5">WR(N3-C3 · R3-C3 · N4-C4 · R4-C4)</text>
+          <text x="997" y="642" text-anchor="middle" class="svg-sub" font-size="10.5">N[10-4 · 8-5] · R[7-6 · 8-3]</text>
+          <text x="997" y="668" text-anchor="middle" class="svg-sub" font-size="10.5">NC[6-1] · RC[2-5]</text>
+          <rect x="875" y="692" width="245" height="58" rx="8" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="997" y="717" text-anchor="middle" class="svg-label" font-size="11.5">정위(N) / 반위(R) 쇄정 확인 후</text>
+          <text x="997" y="735" text-anchor="middle" class="svg-sub" font-size="10.5">M1 / M2 표시계전기 여자 (4/B · 3/6)</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="legend">
+      <div class="leg-item"><span class="leg-dot" style="background:var(--ctrl)"></span>제어 DC24V</div>
+      <div class="leg-item"><span class="leg-dot" style="background:var(--motor)"></span>모터 AC110V</div>
+      <div class="leg-item"><span class="leg-dot" style="background:var(--ind)"></span>표시 DC60V</div>
+    </div>
+
+    <div class="zoom-controls">
+      <button id="zoomInBtn" class="z-btn" type="button" aria-label="확대">+</button>
+      <button id="zoomOutBtn" class="z-btn" type="button" aria-label="축소">−</button>
+      <button id="zoomResetBtn" class="z-btn small" type="button">맞춤</button>
+    </div>
+  </div>
+</div>
+
+<!-- 근거 팝업 바텀시트 -->
+<div id="sheetBackdrop" class="sheet-backdrop"></div>
+<section id="sheet" class="sheet" aria-hidden="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div>
+      <span id="sheetTag" class="sheet-tag">계통 정보</span>
+      <h2 id="sheetTitle">설비명</h2>
+    </div>
+    <button id="sheetClose" class="sheet-close" type="button">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="info-block">
+      <div class="info-label">역할 및 전원 흐름</div>
+      <div id="sheetDesc"></div>
+    </div>
+    <div class="info-block">
+      <div class="info-label">관련 단자 · 접점</div>
+      <div id="sheetTerms" class="term-grid"></div>
+    </div>
+    <div class="info-block">
+      <div class="info-label">설계 · 규정 근거</div>
+      <div id="sheetBasis" class="basis-box"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const NODES = {
+    ctrl_pwr: {
+      tag: '제어전원 · DC24V',
+      color: 'var(--ctrl)',
+      title: '제어전원 DC 24V',
+      desc: '선로전환기 제어 계전기(R/L, R1/R2, L1/L2)와 현장 WR(전자석) 코일을 구동하는 주 제어 전원입니다. STEKOP 제어 채널 상태에 따라 정위/반위 전환 지령을 전달합니다.',
+      terms: ['+ : X2-10', '- : X2-7', 'STEKOP +24V'],
+      basis: '제어 회로는 저전압 DC 24V로 절연 분리하여 현장 접점 아크 및 감전 위험을 최소화합니다. (업데이트 시 관련 규정·도면번호를 이곳에 연결)'
+    },
+    motor_pwr: {
+      tag: '모터전원 · AC110V',
+      color: 'var(--motor)',
+      title: '모터전원 AC 110V',
+      desc: '현장 선로전환기 모터(M)를 실제 구동하는 동력 전원입니다. 기계실 L/N 단자에서 HS1·HS2 접점과 X3-1, X3-8을 거쳐 현장의 N.F.B와 S/W를 통해 모터로 공급됩니다.',
+      terms: ['L : X2-6, X2-5, X2-1 → X3-1(C)', 'N : X2-4, X2-3, X2-9 → X3-8(D)'],
+      basis: 'HS1·HS2 쇄정/보조 접점을 경유하도록 구성하여 제어 조건이 성립하지 않을 때는 AC 110V 동력 공급을 원천 차단합니다.'
+    },
+    ind_pwr: {
+      tag: '표시전원 · DC24V → DC60V×2',
+      color: 'var(--ind)',
+      title: '표시전원 DC 24V',
+      desc: '표시 계통 전용 DC 24V 입력으로, 내부 DC-DC 컨버터(DC60V×2)를 거쳐 현장 선로 상태 검출용 표시전원으로 승압·분리됩니다.',
+      terms: ['+ : X1-2', '- : X1-1', 'X4-6 / X4-5'],
+      basis: '현장 선로 구간(장거리 배선)의 전압 강하와 외란 영향을 줄이기 위해 제어전원과 분리된 DC 60V×2 표시전원을 사용합니다.'
+    },
+    stekop_ind: {
+      tag: '상위 인터페이스 · 표시',
+      color: 'var(--ind)',
+      title: 'STEKOP 표시 (CH1 / CH2)',
+      desc: '표시계전기 M1, M2의 동작 상태를 연동장치(STEKOP)의 CH1, CH2 이중화 채널로 올려 보내 정위/반위 표시를 표출합니다.',
+      terms: ['CH2 [1][2]', 'CH1 [2][1]', '단자 22, 19, 16, 18, 21, 9, 5, 6'],
+      basis: 'CH1/CH2 이중화 입력으로 단일 채널 고장 시에도 표시 계통의 무결성과 Fail-Safe 동작을 확보합니다.'
+    },
+    aux_relay: {
+      tag: '제어 계전기 · 동작표시',
+      color: 'var(--ctrl)',
+      title: '전환보조계전기 동작상태표시',
+      desc: 'STEKOP 제어 지령을 받아 R/L 계전기 및 R1·R2, L1·L2 계전기를 여자시키고, LED와 포토커플러(HS1·HB2)를 통해 전환 동작 상태를 감시·표시합니다.',
+      terms: ['R / L 코일', 'R1·R2 / L1·L2', 'HB2(2) · HS1(1)', '단자 4,25,13,14,12,15,2,24,23'],
+      basis: '정위(R)와 반위(L) 명령을 상호 인터록(배타 동작)으로 구성해 동시 투입을 방지합니다.'
+    },
+    stekop_ctrl: {
+      tag: '상위 인터페이스 · 제어',
+      color: 'var(--ctrl)',
+      title: 'STEKOP 제어 (CH1 / CH2)',
+      desc: '신호기계실 STEKOP 제어 모듈로부터 선로전환기 전환 지령(CH1/CH2)을 수신하는 입력부입니다.',
+      terms: ['CH2 [1][2]', 'CH1 [2][1]'],
+      basis: '전자연동장치 제어 출력 규격에 따른 이중계 명령 수신 단자입니다.'
+    },
+    ct_monitor: {
+      tag: '전류감시 · CT',
+      color: 'var(--motor)',
+      title: '전류감시 (변류기 & 정류부)',
+      desc: '모터 AC110V 귀선(N) 측에 설치된 CT가 전환 중 모터 부하전류를 실시간 검출하고, 브리지 정류 후(1,2) 전환보조계전기 측으로 동작 감시 신호를 보냅니다.',
+      terms: ['X3-8 라인 CT', '정류 출력 (1)(2)', 'X4-1 / X4-4'],
+      basis: '전환 완료 전 과부하·공회전·전류 차단 여부를 즉각 감지하여 이상 전환을 판별하기 위한 근거 회로입니다.'
+    },
+    dc60_conv: {
+      tag: '전원 변환 · DC60V×2',
+      color: 'var(--ind)',
+      title: 'DC 24V → DC60V × 2 컨버터',
+      desc: '입력 DC 24V를 표시회로용 DC 60V 2계통으로 변환하여 표시계전기 M1, M2에 공급합니다.',
+      terms: ['입력 DC 24V', '출력 DC60V×2 (+ / -)', '보호 직렬저항'],
+      basis: '정위/반위 표시계전기 독립 여자 및 선로 혼촉 방지를 위한 절연형 승압 전원부입니다.'
+    },
+    ind_relay: {
+      tag: '표시계전기 · M1 / M2',
+      color: 'var(--ind)',
+      title: '표시계전기 (M2 · M1)',
+      desc: '현장 선로전환기 표시접점(WR, N, R, NC, RC)이 완전히 쇄정된 경우에만 여자되어 STEKOP 표시로 정위/반위 상태를 전달합니다.',
+      terms: ['M2 (+ / -)', 'M1 (+ / -)', 'X4-10, X4-12, X4-11, X4-9'],
+      basis: '전환 중이거나 쇄정 불량 시에는 표시회로가 개방되어 M1/M2가 낙하(무여자)되도록 Fail-Safe 설계되어 있습니다.'
+    },
+    circuit_ctrl: {
+      tag: '현장 접점구성 · 상태표',
+      color: 'var(--ctrl)',
+      title: '회로제어기 접점구성',
+      desc: '선로전환기 상태(RIGHT(+) 방향 / 전환중 / LEFT(-) 방향)에 따라 RC, N, R, NC 접점의 개폐 조합이 달라집니다. 상단 시나리오 버튼을 눌러보세요.',
+      terms: ['RC [5·B / 2·G]', 'N [9·10 / 5·4]', 'R [6·3 / 7·8]', 'NC [1·G / 6·A]'],
+      basis: '기계적 쇄정 간(Lock Rod) 위치와 연동된 접점구성으로, 전환 완료 시에만 해당 방향 표시 접점이 닫힙니다.'
+    },
+    wr_coil: {
+      tag: '현장 제어 · WR 코일',
+      color: 'var(--ctrl)',
+      title: 'WR (전자석 코일)',
+      desc: '기계실 X3 단자대(X3-3~X3-7)에서 내려온 제어전원(+/-)을 받아 여자되며, 내부 접점(N1~N4, C1~C4, R1~R4)을 전환해 모터 방향과 표시회로를 절체합니다.',
+      terms: ['N1~N4', 'C1~C4', 'R1~R4', '코일 (+/-)'],
+      basis: 'WR 계전기의 4극 절체 접점을 통해 모터 정·역회전 경로와 표시회로 극성을 동시에 전환합니다.'
+    },
+    motor_unit: {
+      tag: '현장 동력 · 모터 M',
+      color: 'var(--motor)',
+      title: '구동부 (N.F.B · S/W · 모터 M)',
+      desc: '배선용차단기(N.F.B)와 안전스위치(S/W)를 거쳐 NC(G-A)/WR(R1) 또는 RC(G-B)/WR(N2-C2) 경로로 모터 M(단자 E/F → D)을 정·역회전시킵니다.',
+      terms: ['C(X3-1) → N.F.B', 'D(X3-8) ← S/W', '모터 단자 E · F · D'],
+      basis: '수동 핸들 삽입 시 S/W가 기계적으로 개방되어 작업자 안전을 위해 모터 전원을 강제 차단합니다.'
+    },
+    field_ind: {
+      tag: '현장 검출 · 표시접점',
+      color: 'var(--ind)',
+      title: '현장 표시 접점 회로',
+      desc: 'N4/R1, N/10에서 들어온 표시전원이 WR 접점(N3-C3, R3-C3, N4-C4, R4-C4)과 회로제어기 접점(N, R, NC, RC)을 모두 통과해 4/B, 3/6으로 복귀합니다.',
+      terms: ['N4/R1 · N/10', '4/B · 3/6', 'WR N3/R3/N4/R4-C3/C4', 'N·R·NC·RC'],
+      basis: '모든 쇄정 접점이 직렬로 연결되어 단 하나의 접점이라도 불량이면 표시계전기(M1/M2)가 동작하지 않습니다.'
+    }
+  };
+
+  /* 팬 / 핀치줌 상태 */
+  const viewport = document.getElementById('viewport');
+  const layer = document.getElementById('canvasLayer');
+  let scale = 1, tx = 0, ty = 0;
+
+  function applyTransform(animate = false) {
+    layer.classList.toggle('animate-pan', animate);
+    layer.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+  }
+
+  function focusRect(rx, ry, rw, rh, animate = true) {
+    const vw = viewport.clientWidth;
+    const vh = viewport.clientHeight;
+    const pad = 24;
+    const s = Math.min((vw - pad * 2) / rw, (vh - pad * 2) / rh);
+    scale = Math.max(0.25, Math.min(s, 2.2));
+    tx = (vw - rw * scale) / 2 - rx * scale;
+    ty = (vh - rh * scale) / 2 - ry * scale;
+    applyTransform(animate);
+  }
+
+  function fitToScreen(animate = false) {
+    focusRect(0, 0, 1200, 820, animate);
+  }
+
+  window.addEventListener('resize', () => fitToScreen(false));
+  requestAnimationFrame(() => fitToScreen(false));
+
+  function zoomAt(factor, cx, cy) {
+    const next = Math.max(0.25, Math.min(4.0, scale * factor));
+    const ratio = next / scale;
+    tx = cx - (cx - tx) * ratio;
+    ty = cy - (cy - ty) * ratio;
+    scale = next;
+    applyTransform();
+  }
+
+  document.getElementById('zoomInBtn').onclick = () => zoomAt(1.25, viewport.clientWidth / 2, viewport.clientHeight / 2);
+  document.getElementById('zoomOutBtn').onclick = () => zoomAt(0.8, viewport.clientWidth / 2, viewport.clientHeight / 2);
+  document.getElementById('zoomResetBtn').onclick = fitToScreen;
+
+  // 포인터 팬 & 핀치 줌
+  const pointers = new Map();
+  let lastDist = null;
+  let movedDist = 0;
+
+  viewport.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.zoom-controls')) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    movedDist = 0;
+  });
+
+  viewport.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 1) {
+      movedDist += Math.hypot(dx, dy);
+      tx += dx;
+      ty += dy;
+      applyTransform();
+    } else if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const midX = (pts[0].x + pts[1].x) / 2 - viewport.getBoundingClientRect().left;
+      const midY = (pts[0].y + pts[1].y) / 2 - viewport.getBoundingClientRect().top;
+      if (lastDist !== null && dist > 10) {
+        zoomAt(dist / lastDist, midX, midY);
+      }
+      lastDist = dist;
+    }
+  });
+
+  const endPointer = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) lastDist = null;
+  };
+  viewport.addEventListener('pointerup', endPointer);
+  viewport.addEventListener('pointercancel', endPointer);
+
+  viewport.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const rect = viewport.getBoundingClientRect();
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    zoomAt(factor, e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
+
+  /* 시나리오 흐름 전환 */
+  const flows = document.querySelectorAll('.wire-flow');
+  const modeChips = document.querySelectorAll('.mode-chip');
+
+  const FOCUS_BOXES = {
+    all: [0, 0, 1200, 820],
+    ctrl: [35, 0, 590, 790],
+    moving: [550, 0, 310, 800],
+    ind: [825, 0, 355, 800],
+    right: [20, 500, 405, 305],
+    left: [20, 500, 405, 305]
+  };
+
+  function setMode(mode) {
+    modeChips.forEach(c => c.classList.toggle('active', c.dataset.mode === mode));
+    flows.forEach(f => {
+      const groups = (f.dataset.groups || '').split(' ');
+      f.classList.toggle('on', groups.includes(mode));
+    });
+
+    // 회로제어기 강조
+    document.getElementById('cc-right').style.opacity = (mode === 'all' || mode === 'right' || mode === 'ctrl') ? '1' : '0.4';
+    document.getElementById('cc-moving').style.opacity = (mode === 'all' || mode === 'moving') ? '1' : '0.4';
+    document.getElementById('cc-left').style.opacity = (mode === 'all' || mode === 'left' || mode === 'ctrl') ? '1' : '0.4';
+
+    const box = FOCUS_BOXES[mode];
+    if (box) focusRect(box[0], box[1], box[2], box[3], true);
+  }
+
+  modeChips.forEach(chip => {
+    chip.addEventListener('click', () => setMode(chip.dataset.mode));
+  });
+  setMode('all');
+
+  /* 설비 노드 클릭 -> 근거 팝업 */
+  const sheet = document.getElementById('sheet');
+  const backdrop = document.getElementById('sheetBackdrop');
+  const nodeGroups = document.querySelectorAll('.node-group');
+
+  function openNode(id) {
+    const data = NODES[id];
+    if (!data) return;
+    nodeGroups.forEach(g => g.classList.toggle('selected', g.dataset.node === id));
+    const tagEl = document.getElementById('sheetTag');
+    tagEl.textContent = data.tag;
+    tagEl.style.background = data.color;
+    tagEl.style.color = '#fff';
+    document.getElementById('sheetTitle').textContent = data.title;
+    document.getElementById('sheetDesc').textContent = data.desc;
+    document.getElementById('sheetBasis').textContent = data.basis;
+
+    const termsWrap = document.getElementById('sheetTerms');
+    termsWrap.innerHTML = '';
+    data.terms.forEach(t => {
+      const span = document.createElement('span');
+      span.className = 'term-pill';
+      span.textContent = t;
+      termsWrap.appendChild(span);
+    });
+
+    backdrop.classList.add('open');
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeSheet() {
+    backdrop.classList.remove('open');
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    nodeGroups.forEach(g => g.classList.remove('selected'));
+  }
+
+  nodeGroups.forEach(g => {
+    g.addEventListener('click', (e) => {
+      if (movedDist > 8) return;
+      e.stopPropagation();
+      openNode(g.dataset.node);
+    });
+  });
+
+  backdrop.addEventListener('click', closeSheet);
+  document.getElementById('sheetClose').addEventListener('click', closeSheet);
+
+  /* 상단 전체보기 & 오프라인 서비스워커 등록 */
+  const topFitBtn = document.getElementById('topFitBtn');
+  if (topFitBtn) topFitBtn.addEventListener('click', () => setMode('all'));
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
