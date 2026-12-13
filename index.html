@@ -50,375 +50,152 @@
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--ink);
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--ink);
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
-  .app {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    width: 100%;
-  }
+  .app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
 
   .topbar {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 8px 12px;
-    padding-top: max(8px, env(safe-area-inset-top));
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    z-index: 20;
-    flex-shrink: 0;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top));
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    z-index: 20; flex-shrink: 0;
   }
-
   .title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .title-row h1 {
-    margin: 0;
-    font-size: 14.5px;
-    font-weight: 800;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin: 0; font-size: 14.5px; font-weight: 800;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .badge-ro {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 999px;
-    background: var(--surface-2);
-    color: var(--ink-muted);
-    flex-shrink: 0;
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+    background: var(--surface-2); color: var(--ink-muted); flex-shrink: 0;
   }
   .icon-btn {
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--ink);
-    border-radius: 8px;
-    padding: 5px 9px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    flex-shrink: 0;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+    border-radius: 8px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; flex-shrink: 0;
   }
 
-  /* 상단 파트 내비게이션 (총괄 + 5개 파트) */
-  .part-bar {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 7px 10px;
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    flex-shrink: 0;
+  .part-bar, .mode-bar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 6px 10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
   }
-  .part-bar::-webkit-scrollbar { display: none; }
+  .part-bar::-webkit-scrollbar, .mode-bar::-webkit-scrollbar { display: none; }
 
   .part-tab {
-    border: 1.5px solid var(--border);
-    background: var(--surface-2);
-    color: var(--ink-muted);
-    border-radius: 10px;
-    padding: 7px 11px;
-    font-size: 12.5px;
-    font-weight: 800;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: all 0.15s ease;
+    border: 1.5px solid var(--border); background: var(--surface-2); color: var(--ink-muted);
+    border-radius: 10px; padding: 6px 11px; font-size: 12.5px; font-weight: 800;
+    white-space: nowrap; cursor: pointer;
   }
-  .part-tab.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
+  .part-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-  /* 서브 모드 바 (흐름 필터 / 실내·실외 전환) */
-  .mode-bar {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 6px 10px;
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    flex-shrink: 0;
-  }
-  .mode-bar::-webkit-scrollbar { display: none; }
   .mode-chip {
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--ink-muted);
-    border-radius: 999px;
-    padding: 5px 11px;
-    font-size: 11.5px;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-muted);
+    border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700;
+    white-space: nowrap; cursor: pointer;
   }
-  .mode-chip.active {
-    background: var(--ink);
-    color: var(--surface);
-    border-color: var(--ink);
-  }
+  .mode-chip.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 
-  /* 뷰포트 */
   .viewport {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-    touch-action: none;
+    flex: 1; position: relative; overflow: hidden; touch-action: none;
     background-image: radial-gradient(var(--border) 1px, transparent 1px);
-    background-size: 20px 20px;
+    background-size: 22px 22px;
   }
-  .canvas-layer {
-    position: absolute;
-    top: 0;
-    left: 0;
-    transform-origin: 0 0;
-    will-change: transform;
-  }
-  .canvas-layer.animate-pan {
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
+  .canvas-layer { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+  .canvas-layer.animate-pan { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 
-  svg#mainSvg {
-    display: block;
-    width: 440px;
-    height: 880px;
-    user-select: none;
-  }
+  /* 넓은 가로 도면 1180 x 660 */
+  svg#mainSvg { display: block; width: 1180px; height: 660px; user-select: none; }
 
   .wire-base {
-    fill: none;
-    stroke: var(--wire-idle);
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0.42;
+    fill: none; stroke: var(--wire-idle); stroke-width: 2.6;
+    stroke-linecap: round; stroke-linejoin: round; opacity: 0.42;
   }
   .wire-flow {
-    fill: none;
-    stroke-width: 3.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 10 10;
-    animation: flowMove 0.72s linear infinite;
-    opacity: 0;
-    pointer-events: none;
+    fill: none; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 10 10; animation: flowMove 0.72s linear infinite;
+    opacity: 0; pointer-events: none;
   }
   .wire-flow.reverse { animation: flowMoveRev 0.72s linear infinite; }
   .wire-flow.on { opacity: 1; }
-  .wire-flow.dashed { stroke-dasharray: 6 6; }
-
   @keyframes flowMove { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
   @keyframes flowMoveRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 20; } }
 
   .node-group { cursor: pointer; }
-  .node-box {
-    fill: var(--node-fill);
-    stroke-width: 2;
-    rx: 10;
-  }
-  .node-group.dimmed { opacity: 0.3; }
+  .node-box { fill: var(--node-fill); stroke-width: 2.2; rx: 12; }
+  .node-group.dimmed { opacity: 0.28; }
   .node-group.selected .node-box {
-    stroke-width: 3.2;
-    filter: drop-shadow(0 0 7px rgba(37, 99, 235, 0.35));
+    stroke-width: 3.5; filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.35));
   }
 
-  .svg-tier {
-    font-family: 'Pretendard', sans-serif;
-    fill: var(--ink-muted);
-    font-size: 11px;
-    font-weight: 800;
-  }
-  .svg-title {
-    font-family: 'Pretendard', sans-serif;
-    fill: var(--ink);
-    font-size: 12.5px;
-    font-weight: 800;
-  }
-  .svg-sub {
-    font-family: 'Pretendard', sans-serif;
-    fill: var(--ink-muted);
-    font-size: 10.5px;
-    font-weight: 600;
-  }
+  .svg-tier { font-family: 'Pretendard', sans-serif; fill: var(--ink-muted); font-size: 13px; font-weight: 800; }
+  .svg-title { font-family: 'Pretendard', sans-serif; fill: var(--ink); font-size: 14px; font-weight: 800; }
+  .svg-sub { font-family: 'Pretendard', sans-serif; fill: var(--ink-muted); font-size: 11.5px; font-weight: 600; }
+  .svg-spec { font-family: 'JetBrains Mono', monospace; fill: var(--blue); font-size: 11px; font-weight: 700; }
 
-  /* 범례 & 줌 */
   .legend {
-    position: absolute;
-    left: 10px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 6px 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 11px;
-    box-shadow: var(--shadow);
-    z-index: 15;
-    pointer-events: none;
+    position: absolute; left: 10px; bottom: calc(12px + env(safe-area-inset-bottom));
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 8px;
+    font-size: 11px; box-shadow: var(--shadow); z-index: 15; pointer-events: none;
   }
   .leg-item { display: flex; align-items: center; gap: 5px; color: var(--ink-muted); font-weight: 700; }
   .leg-dot { width: 11px; height: 3.5px; border-radius: 2px; }
 
   .zoom-controls {
-    position: absolute;
-    right: 10px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    z-index: 15;
+    position: absolute; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 6px; z-index: 15;
   }
   .z-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 16px;
-    font-weight: 700;
-    box-shadow: var(--shadow);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 700;
+    box-shadow: var(--shadow); cursor: pointer; display: flex; align-items: center; justify-content: center;
   }
   .z-btn.small { font-size: 11px; }
 
-  /* 바텀시트 팝업 */
   .sheet-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
-    z-index: 40;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35);
+    z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
   }
   .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-
   .sheet {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    max-height: 76dvh;
-    background: var(--surface);
-    border-top-left-radius: 18px;
-    border-top-right-radius: 18px;
-    border-top: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    z-index: 50;
-    transform: translateY(105%);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    display: flex;
-    flex-direction: column;
-    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 76dvh;
+    background: var(--surface); border-top-left-radius: 18px; border-top-right-radius: 18px;
+    border-top: 1px solid var(--border); box-shadow: var(--shadow); z-index: 50;
+    transform: translateY(105%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; flex-direction: column; padding-bottom: max(16px, env(safe-area-inset-bottom));
   }
   .sheet.open { transform: translateY(0); }
-
   @media (min-width: 760px) {
     .sheet {
-      left: auto;
-      right: 18px;
-      bottom: 18px;
-      width: 410px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
+      left: auto; right: 18px; bottom: 18px; width: 420px;
+      border-radius: 16px; border: 1px solid var(--border);
     }
   }
-
-  .sheet-handle {
-    width: 38px;
-    height: 4px;
-    border-radius: 99px;
-    background: var(--border);
-    margin: 10px auto 4px;
-    flex-shrink: 0;
-  }
+  .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--border); margin: 10px auto 4px; flex-shrink: 0; }
   .sheet-head {
-    padding: 8px 16px 10px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
+    padding: 8px 16px 10px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
   }
-  .sheet-tag {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 6px;
-    display: inline-block;
-    margin-bottom: 4px;
-    color: #fff;
-  }
+  .sheet-tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; display: inline-block; margin-bottom: 4px; color: #fff; }
   .sheet-head h2 { margin: 0; font-size: 16px; }
   .sheet-close {
-    border: none;
-    background: var(--surface-2);
-    color: var(--ink);
-    width: 28px;
-    height: 28px;
-    border-radius: 999px;
-    font-size: 15px;
-    cursor: pointer;
-    flex-shrink: 0;
+    border: none; background: var(--surface-2); color: var(--ink);
+    width: 28px; height: 28px; border-radius: 999px; font-size: 15px; cursor: pointer; flex-shrink: 0;
   }
-  .sheet-body {
-    padding: 12px 16px;
-    overflow-y: auto;
-    font-size: 13.5px;
-    line-height: 1.55;
-  }
+  .sheet-body { padding: 12px 16px; overflow-y: auto; font-size: 13.5px; line-height: 1.55; }
   .info-block { margin-bottom: 12px; }
-  .info-label {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--ink-muted);
-    margin-bottom: 4px;
-  }
-  .basis-box {
-    background: var(--surface-2);
-    border-left: 3px solid var(--blue);
-    border-radius: 6px;
-    padding: 9px 11px;
-    font-size: 12.5px;
-  }
+  .info-label { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); margin-bottom: 4px; }
+  .basis-box { background: var(--surface-2); border-left: 3px solid var(--blue); border-radius: 6px; padding: 9px 11px; font-size: 12.5px; }
   .term-grid { display: flex; flex-wrap: wrap; gap: 5px; }
   .term-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-    padding: 3px 7px;
-    border-radius: 6px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px; padding: 3px 7px;
+    border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border);
   }
   .jump-btn {
-    width: 100%;
-    margin-top: 4px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: none;
-    background: var(--blue);
-    color: #fff;
-    font-size: 13.5px;
-    font-weight: 800;
-    cursor: pointer;
+    width: 100%; margin-top: 4px; padding: 10px 12px; border-radius: 10px; border: none;
+    background: var(--blue); color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer;
   }
 </style>
 </head>
@@ -427,12 +204,12 @@
   <header class="topbar">
     <div class="title-row">
       <h1 id="headerTitle">🌐 신호시스템 총괄 개통도</h1>
-      <span class="badge-ro">터치→상세</span>
+      <span class="badge-ro">가로 · 설비그림</span>
     </div>
     <button id="topFitBtn" class="icon-btn" type="button">🗺️ 한눈에</button>
   </header>
 
-  <nav class="part-bar" role="tablist" aria-label="개통도 파트">
+  <nav class="part-bar" role="tablist">
     <button class="part-tab active" data-part="overview" type="button">🌐 총괄 개통도</button>
     <button class="part-tab" data-part="sicas" type="button">🖥️ SICAS (연동)</button>
     <button class="part-tab" data-part="lzb" type="button">🚆 LZB (ATP)</button>
@@ -445,11 +222,9 @@
 
   <div id="viewport" class="viewport">
     <div id="canvasLayer" class="canvas-layer">
-      <svg id="mainSvg" viewBox="0 0 440 880" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg id="mainSvg" viewBox="0 0 1180 660" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
-
     <div id="legendBox" class="legend"></div>
-
     <div class="zoom-controls">
       <button id="zoomInBtn" class="z-btn" type="button">+</button>
       <button id="zoomOutBtn" class="z-btn" type="button">−</button>
@@ -469,230 +244,277 @@
     <button id="sheetClose" class="sheet-close" type="button">✕</button>
   </div>
   <div class="sheet-body">
-    <div class="info-block">
-      <div class="info-label">역할 및 흐름</div>
-      <div id="sheetDesc"></div>
-    </div>
-    <div class="info-block">
-      <div class="info-label">핵심 모듈 · 단자 · 규격</div>
-      <div id="sheetTerms" class="term-grid"></div>
-    </div>
-    <div class="info-block">
-      <div class="info-label">참고 · 근거</div>
-      <div id="sheetBasis" class="basis-box"></div>
-    </div>
-    <button id="sheetJumpBtn" class="jump-btn" type="button" style="display:none">이 파트 상세 개통도로 이동 →</button>
+    <div class="info-block"><div class="info-label">역할 및 흐름</div><div id="sheetDesc"></div></div>
+    <div class="info-block"><div class="info-label">핵심 모듈 · 단자 · 규격</div><div id="sheetTerms" class="term-grid"></div></div>
+    <div class="info-block"><div class="info-label">참고 · 근거</div><div id="sheetBasis" class="basis-box"></div></div>
+    <button id="sheetJumpBtn" class="jump-btn" type="button" style="display:none">상세 개통도로 이동 →</button>
   </div>
 </section>
 
 <script>
 (() => {
-  /* ==================== 6개 개통도 데이터 정의 ==================== */
+  /* ==================== 설비 벡터 그림(아이콘) 렌더러 ==================== */
+  function drawEquipmentArt(type, x, y, color) {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', `translate(${x}, ${y})`);
+    const add = (tag, attrs) => {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      g.appendChild(n);
+    };
+
+    if (type === 'console') {
+      // 관제·LCC 모니터 콘솔
+      add('rect', { x: -24, y: -18, width: 48, height: 28, rx: 4, fill: 'var(--surface-2)', stroke: color, 'stroke-width': 2 });
+      add('line', { x1: -16, y1: -8, x2: 16, y2: -8, stroke: color, 'stroke-width': 2 });
+      add('circle', { cx: -10, cy: 1, r: 3, fill: '#22c55e' });
+      add('circle', { cx: 0, cy: 1, r: 3, fill: '#f59e0b' });
+      add('rect', { x: -8, y: 10, width: 16, height: 6, fill: color });
+      add('line', { x1: -18, y1: 16, x2: 18, y2: 16, stroke: color, 'stroke-width': 2.5 });
+    } else if (type === 'rack') {
+      // SICAS / LZB / STEKOP 랙 캐비닛
+      add('rect', { x: -20, y: -22, width: 40, height: 44, rx: 4, fill: 'var(--surface-2)', stroke: color, 'stroke-width': 2 });
+      for (let i = -14; i <= 10; i += 10) {
+        add('rect', { x: -14, y: i, width: 28, height: 7, rx: 1.5, fill: color, opacity: 0.25 });
+        add('circle', { cx: -9, cy: i + 3.5, r: 1.8, fill: '#22c55e' });
+        add('circle', { cx: -3, cy: i + 3.5, r: 1.8, fill: color });
+      }
+    } else if (type === 'point') {
+      // 선로전환기 (분기기 + 전환기 본체)
+      add('line', { x1: -28, y1: 10, x2: 28, y2: 10, stroke: 'var(--ink)', 'stroke-width': 3 });
+      add('line', { x1: -10, y1: 10, x2: 24, y2: -10, stroke: color, 'stroke-width': 3 });
+      add('rect', { x: -24, y: -12, width: 22, height: 14, rx: 3, fill: color, opacity: 0.85 });
+      add('line', { x1: -2, y1: -5, x2: 10, y2: -5, stroke: color, 'stroke-width': 2.5 });
+    } else if (type === 'signal') {
+      // 3현시 신호등 + 진로표시기
+      add('rect', { x: -12, y: -24, width: 24, height: 44, rx: 10, fill: '#1e293b', stroke: color, 'stroke-width': 2 });
+      add('circle', { cx: 0, cy: -14, r: 4.5, fill: '#ef4444' });
+      add('circle', { cx: 0, cy: -2, r: 4.5, fill: '#f59e0b' });
+      add('circle', { cx: 0, cy: 10, r: 4.5, fill: '#22c55e' });
+    } else if (type === 'track') {
+      // 레일 + S-bond
+      add('line', { x1: -28, y1: -6, x2: 28, y2: -6, stroke: 'var(--ink)', 'stroke-width': 3 });
+      add('line', { x1: -28, y1: 8, x2: 28, y2: 8, stroke: 'var(--ink)', 'stroke-width': 3 });
+      add('path', { d: 'M -12 -6 L -6 8 L 6 -6 L 12 8', fill: 'none', stroke: color, 'stroke-width': 2.6 });
+    } else if (type === 'fuse') {
+      // 분전함 · 퓨즈 홀더
+      add('rect', { x: -22, y: -18, width: 44, height: 36, rx: 4, fill: 'var(--surface-2)', stroke: color, 'stroke-width': 2 });
+      add('circle', { cx: -9, cy: 0, r: 7, fill: '#ef4444' });
+      add('circle', { cx: 9, cy: 0, r: 7, fill: '#0f172a' });
+    } else {
+      // PCB 모듈 / 인터페이스 보드
+      add('rect', { x: -22, y: -16, width: 44, height: 32, rx: 4, fill: 'var(--surface-2)', stroke: color, 'stroke-width': 2 });
+      add('line', { x1: -14, y1: -6, x2: 14, y2: -6, stroke: color, 'stroke-width': 2 });
+      add('line', { x1: -14, y1: 2, x2: 8, y2: 2, stroke: color, 'stroke-width': 2 });
+      add('circle', { cx: 12, cy: 8, r: 3, fill: '#22c55e' });
+    }
+    return g;
+  }
+
+  /* ==================== 가로 개통도 6개 데이터 (1180 x 660) ==================== */
   const PARTS = {
     overview: {
       title: '🌐 신호시스템 총괄 개통도',
       modes: [
-        { id: 'all', label: '🗺️ 전체 구성' },
+        { id: 'all', label: '🗺️ 전체 개통도' },
         { id: 'route', label: '🔁 진로설정 흐름 ([2H]취급→현시)' },
         { id: 'field', label: '🔗 현장 설비 계통' }
       ],
       legend: [
-        { color: 'var(--amber)', label: '취급·명령' },
+        { color: 'var(--amber)', label: '관제·취급' },
         { color: 'var(--blue)', label: '연동·통신' },
-        { color: 'var(--green)', label: 'ATP/궤도' },
-        { color: 'var(--red)', label: '현장제어' }
+        { color: 'var(--green)', label: 'LZB·FTGS' },
+        { color: 'var(--red)', label: 'EC/DSTT·현장' }
       ],
       tiers: [
-        { x: 14, y: 12, w: 412, h: 150, label: '관제 · 취급 (신호사령 / LCC · LMC · SSC)' },
-        { x: 14, y: 176, w: 412, h: 190, label: '신호분소 · 연동 연산 (IFC · SICAS · LZB)' },
-        { x: 14, y: 380, w: 412, h: 255, label: '기계실 인터페이스 (STEKOP · DEWEMO · DESIMO · FTGS)' },
-        { x: 14, y: 650, w: 412, h: 215, label: '현장 설비 (선로전환기 · 신호기 · 궤도 S-BOND · ATO)' }
+        { x: 18, y: 18, w: 220, h: 622, label: '관제 · 취급 (신호사령 / LCC · LMC · SSC)' },
+        { x: 254, y: 18, w: 360, h: 622, label: '신호분소 · 연동 연산 (IFC · SICAS · LZB)' },
+        { x: 630, y: 18, w: 310, h: 622, label: '기계실 전송·제어 (STEKOP · DEWEMO · DESIMO · FTGS)' },
+        { x: 956, y: 18, w: 206, h: 622, label: '현장 설비 (전환기 · 신호기 · 궤도)' }
       ],
       wires: [
-        { d: 'M 220 96 L 220 198', color: 'var(--amber)', groups: 'all route' },
-        { d: 'M 140 128 L 220 128 L 220 198', color: 'var(--amber)', groups: 'all route' },
-        { d: 'M 220 264 L 220 286', color: 'var(--blue)', groups: 'all route' },
-        { d: 'M 155 322 L 100 322 L 100 404', color: 'var(--green)', groups: 'all route field' },
-        { d: 'M 285 322 L 330 322 L 330 404', color: 'var(--blue)', groups: 'all route field' },
-        { d: 'M 330 462 L 285 462 L 285 505', color: 'var(--red)', groups: 'all route field' },
-        { d: 'M 330 462 L 375 462 L 375 505', color: 'var(--red)', groups: 'all route field' },
-        { d: 'M 100 462 L 100 505', color: 'var(--green)', groups: 'all route field' },
-        { d: 'M 100 580 L 100 678', color: 'var(--green)', groups: 'all field' },
-        { d: 'M 285 580 L 285 678', color: 'var(--red)', groups: 'all field' },
-        { d: 'M 375 580 L 375 678', color: 'var(--red)', groups: 'all field' }
+        { d: 'M 198 135 L 274 260', color: 'var(--amber)', groups: 'all route' },
+        { d: 'M 198 295 L 274 295', color: 'var(--amber)', groups: 'all route' },
+        { d: 'M 198 465 L 274 330', color: 'var(--blue)', groups: 'all' },
+        { d: 'M 404 295 L 444 295', color: 'var(--blue)', groups: 'all route' },
+        { d: 'M 594 250 L 650 185', color: 'var(--red)', groups: 'all route field' },
+        { d: 'M 520 360 L 520 445', color: 'var(--green)', groups: 'all route field' },
+        { d: 'M 780 185 L 820 120', color: 'var(--red)', groups: 'all route field' },
+        { d: 'M 780 185 L 820 310', color: 'var(--red)', groups: 'all route field' },
+        { d: 'M 594 510 L 650 510', color: 'var(--green)', groups: 'all route field' },
+        { d: 'M 930 120 L 976 120', color: 'var(--red)', groups: 'all field route' },
+        { d: 'M 930 310 L 976 310', color: 'var(--red)', groups: 'all field route' },
+        { d: 'M 930 510 L 976 510', color: 'var(--green)', groups: 'all field route' }
       ],
       nodes: [
-        { id: 'cmd', x: 155, y: 42, w: 130, h: 52, color: 'var(--amber)', title: '신호사령 (관제)', sub: '원격 감시·제어', groups: 'all route',
-          desc: '관제센터에서 역 신호시스템 전체 상태를 감시하고 운행 지령을 전달합니다.', terms: ['신호사령', 'IFC 연계'], basis: '시스템 구성도(관제 계층)' },
-        { id: 'lcc', x: 26, y: 100, w: 122, h: 54, color: 'var(--amber)', title: 'LCC / LMC / SSC', sub: '로컬 취급·유지·감시', groups: 'all route',
-          desc: '신호분소 로컬 제어 콘솔(LCC)에서 [2H] 진로 취급을 입력하고 LMC/SSC로 유지·감시합니다.', terms: ['LCC', 'LMC', 'SSC', '[2H] 취급'], basis: '연동시스템 진로설정 1단계' },
-        { id: 'imu', x: 295, y: 100, w: 118, h: 54, color: 'var(--blue)', title: 'IMU-100 / TMS', sub: 'TWC · 궤도감시', groups: 'all',
-          desc: '열차-지상 통신(IMU-100 TWC)과 궤도회로 감시시스템(TMS)을 통해 IFC와 연계됩니다.', terms: ['IMU-100 (TWC)', 'TMS'], basis: '시스템 구성도(신호분소 보조)' },
-        { id: 'ifc', x: 145, y: 198, w: 150, h: 64, color: 'var(--blue)', title: 'IFC (인터페이스 컴퓨터)', sub: 'LCC ↔ SICAS 중계', groups: 'all route',
-          desc: '관제·LCC·LMC·SSC의 취급 명령을 전자연동장치(SICAS)로 전달하고 표시 정보를 올립니다.', terms: ['IFC', 'Interface Computer'], basis: '시스템 개략도·진로설정 2단계' },
-        { id: 'sicas', x: 130, y: 286, w: 180, h: 70, color: 'var(--blue)', title: '전자연동장치 (SICAS)', sub: 'MELDE·BUMA·연동연산', groups: 'all route field', jump: 'sicas',
-          desc: 'MELDE로 궤도회로 점유 여부를 체크하고, STEKOP(BUMA)으로 선로전환기 전환 및 신호 현시를 최종 제어합니다.', terms: ['SICAS', 'MELDE', 'BUMA', 'SIMIS'], basis: '시스템 개략도·진로설정 핵심', },
-        { id: 'lzb_ov', x: 28, y: 404, w: 144, h: 58, color: 'var(--green)', title: 'LZB (ATP)', sub: 'STELA3 텔레그램', groups: 'all route field', jump: 'lzb',
-          desc: '연속열차자동제어장치(LZB)로 진로 구성 시 STELA3 모듈을 통해 차상으로 텔레그램을 전송합니다.', terms: ['LZB', 'STELA3', 'REMEMO'], basis: '진로설정 4단계 · 시스템 구성도' },
-        { id: 'stekop_ov', x: 248, y: 404, w: 164, h: 58, color: 'var(--red)', title: 'STEKOP (EC/DSTT)', sub: '현장정보전송장치', groups: 'all route field',
-          desc: 'SICAS로부터 제어명령을 받아 DEWEMO(선로전환기)와 DESIMO(신호기)로 분배하고 현장 상태를 보고합니다.', terms: ['STEKOP', 'EC/DSTT', 'K/M 채널'], basis: '시스템 개략도·EC/DSTT' },
-        { id: 'ftgs_ov', x: 28, y: 505, w: 144, h: 74, color: 'var(--green)', title: 'FTGS (AF 궤도)', sub: '송신·수신·GF계전기', groups: 'all route field', jump: 'ftgs',
-          desc: '가청주파수(AF) 궤도회로 장치로 궤도 점유/비점유를 검지해 SICAS(MELDE)와 LZB에 전달합니다.', terms: ['FTGS', 'Tr/A/R1/DEM/R2/Rel'], basis: '시스템 개략도·FTGS 계통' },
-        { id: 'dewemo_ov', x: 222, y: 505, w: 94, h: 74, color: 'var(--red)', title: 'DEWEMO', sub: '선로전환기 제어', groups: 'all route field', jump: 'dewemo',
-          desc: 'STEKOP 지령과 AC110V·DC24V 전원으로 현장 선로전환기를 전환하고 60V 표시전원으로 쇄정을 감시합니다.', terms: ['DEWEMO', '60V/24V/110V'], basis: 'EC/DSTT 선로전환기 제어부' },
-        { id: 'desimo_ov', x: 326, y: 505, w: 92, h: 74, color: 'var(--red)', title: 'DESIMO/AR', sub: '신호기·진로표시', groups: 'all route field', jump: 'desimo',
-          desc: '신호기 등구(S0/S1, AC110V 80mA↑)와 AR 계전기를 통한 진로표시기를 제어합니다.', terms: ['DESIMO', 'AR', '110V/24V'], basis: 'EC/DSTT 신호기 제어부' },
-        { id: 'field_trk', x: 24, y: 678, w: 152, h: 170, color: 'var(--green)', title: '궤도회로 (S-BOND)', sub: '승강장 · ATO Loop', groups: 'all field',
-          desc: '현장 레일의 S-BOND·C/B를 통해 궤도 점유를 검지하고 REMEMO/ATO Loop Coil로 열차와 통신합니다.', terms: ['S-BOND', 'C/B', 'ATO Loop Coil'], basis: '현장 궤도·차상 연계' },
-        { id: 'field_sw', x: 214, y: 678, w: 98, h: 170, color: 'var(--red)', title: '선로전환기', sub: 'OT랙 · 기구함', groups: 'all field', jump: 'dewemo',
-          desc: 'OT랙과 기구함을 거쳐 현장 쌍동/단동 선로전환기 모터 구동 및 정/반위 쇄정 표시를 수행합니다.', terms: ['OT랙', '기구함', '선로전환기'], basis: '현장 선로전환기' },
-        { id: 'field_sig', x: 322, y: 678, w: 98, h: 170, color: 'var(--red)', title: '신호기·표시기', sub: '[2H] 현시 · 진로', groups: 'all field', jump: 'desimo',
-          desc: 'OT반·기구함을 거쳐 주신호기([2H] 현시) 및 진로표시기(Left/Straight/Right)를 점등합니다.', terms: ['OT반', '기구함', '신호기'], basis: '현장 신호기·진로표시기' }
+        { id: 'cmd', x: 36, y: 65, w: 162, h: 132, color: 'var(--amber)', art: 'console', title: '신호사령 (관제)', sub: '원격 감시·지령', spec: 'IFC 연계', groups: 'all route',
+          desc: '관제센터에서 역 신호시스템 전체 상태를 감시하고 운행 지령을 전달합니다.', terms: ['신호사령', 'IFC'], basis: '시스템 구성도(관제)' },
+        { id: 'lcc', x: 36, y: 228, w: 162, h: 134, color: 'var(--amber)', art: 'console', title: 'LCC / LMC / SSC', sub: '로컬 취급·감시', spec: '[2H] 진로취급', groups: 'all route',
+          desc: 'LCC에서 [2H] 진로를 취급하고 LMC/SSC로 유지·감시합니다.', terms: ['LCC', 'LMC', 'SSC'], basis: '연동시스템 진로설정 1단계' },
+        { id: 'imu', x: 36, y: 396, w: 162, h: 134, color: 'var(--blue)', art: 'pcb', title: 'IMU-100 / TMS', sub: 'TWC · 궤도감시', spec: 'IFC 보조연계', groups: 'all',
+          desc: '열차-지상 통신(IMU-100 TWC)과 궤도감시(TMS)가 IFC와 연결됩니다.', terms: ['IMU-100(TWC)', 'TMS'], basis: '시스템 구성도' },
+        { id: 'ifc', x: 274, y: 228, w: 130, h: 134, color: 'var(--blue)', art: 'rack', title: 'IFC', sub: '인터페이스 컴퓨터', spec: 'LCC ↔ SICAS', groups: 'all route',
+          desc: '관제·LCC 명령을 SICAS로 전달하고 상태 정보를 중계합니다.', terms: ['IFC', 'Interface Computer'], basis: '시스템 개략도' },
+        { id: 'sicas', x: 444, y: 220, w: 150, h: 148, color: 'var(--blue)', art: 'rack', title: 'SICAS (연동)', sub: '전자연동장치', spec: 'MELDE · BUMA', groups: 'all route field', jump: 'sicas',
+          desc: '궤도 점유(MELDE)와 전환·신호 조건을 연산해 STEKOP 및 LZB에 지령합니다.', terms: ['SICAS', 'SIMIS', 'BUMA', 'MELDE'], basis: '진로설정 핵심', },
+        { id: 'lzb_ov', x: 444, y: 445, w: 150, h: 142, color: 'var(--green)', art: 'rack', title: 'LZB (ATP)', sub: '연속열차제어', spec: 'STELA3 · REMEMO', groups: 'all route field', jump: 'lzb',
+          desc: '진로 구성 시 STELA3 텔레그램을 생성해 FTGS 및 ATO Loop로 전송합니다.', terms: ['LZB', 'STELA3', 'REMEMO'], basis: '시스템 구성도' },
+        { id: 'stekop_ov', x: 650, y: 120, w: 130, h: 130, color: 'var(--red)', art: 'pcb', title: 'STEKOP', sub: '현장정보전송', spec: 'EC/DSTT', groups: 'all route field',
+          desc: 'SICAS 명령을 DEWEMO(전환기)와 DESIMO(신호기)로 분배하고 감시합니다.', terms: ['STEKOP', 'K/M 채널'], basis: 'EC/DSTT' },
+        { id: 'dewemo_ov', x: 800, y: 58, w: 130, h: 130, color: 'var(--red)', art: 'rack', title: 'DEWEMO', sub: '선로전환기 제어', spec: '60V/24V/110V', groups: 'all route field', jump: 'dewemo',
+          desc: '선로전환기 모터 구동(AC110V) 및 정/반위 쇄정 표시(DC60V)를 담당합니다.', terms: ['DEWEMO', 'X1~X4'], basis: '선로전환기 제어부' },
+        { id: 'desimo_ov', x: 800, y: 245, w: 130, h: 130, color: 'var(--red)', art: 'rack', title: 'DESIMO / AR', sub: '신호기 제어', spec: '110V(80mA↑)', groups: 'all route field', jump: 'desimo',
+          desc: '주신호등(S0/S1)과 AR 계전기를 통한 진로표시기를 점등합니다.', terms: ['DESIMO', 'AR', 'S0/S1'], basis: '신호기 제어부' },
+        { id: 'ftgs_ov', x: 650, y: 445, w: 280, h: 142, color: 'var(--green)', art: 'pcb', title: 'FTGS (AF 궤도회로)', sub: '송신 · 수신 · 복조 · GF계전기', spec: 'FSK/PSK · 50~65V', groups: 'all route field', jump: 'ftgs',
+          desc: '가청주파수 궤도회로로 열차 점유/비점유를 검지해 SICAS(MELDE)와 LZB에 전달합니다.', terms: ['FTGS', 'Tr/A/R1/DEM/R2/GF'], basis: 'AF 궤도회로' },
+        { id: 'field_sw', x: 976, y: 58, w: 168, h: 130, color: 'var(--red)', art: 'point', title: '선로전환기', sub: 'OT랙 · 기구함', spec: '쌍동 · 단동', groups: 'all field route', jump: 'dewemo',
+          desc: '현장 선로전환기 전환 및 정/반위 쇄정 표시를 수행합니다.', terms: ['선로전환기', '기구함'], basis: '현장 설비' },
+        { id: 'field_sig', x: 976, y: 245, w: 168, h: 130, color: 'var(--red)', art: 'signal', title: '신호기 · 진로표시', sub: 'OT반 · 기구함', spec: '[2H] 현시', groups: 'all field route', jump: 'desimo',
+          desc: '주신호기([2H] 현시)와 진로표시기(좌/직/우·다진로)를 점등합니다.', terms: ['신호기', '진로표시기'], basis: '현장 설비' },
+        { id: 'field_trk', x: 976, y: 445, w: 168, h: 142, color: 'var(--green)', art: 'track', title: '궤도회로 (S-BOND)', sub: 'C/B · ATO Loop', spec: '승강장 · 레일', groups: 'all field route', jump: 'ftgs',
+          desc: '레일 S-bond·C/B를 통해 점유를 검지하고 ATO Loop로 차상과 통신합니다.', terms: ['S-BOND', 'C/B', 'ATO Loop'], basis: '현장 궤도' }
       ]
     },
 
     sicas: {
-      title: '🖥️ SICAS [연동장치] (양천구청)',
+      title: '🖥️ SICAS [연동장치] (간략 구성도)',
       modes: [
-        { id: 'all', label: '🗺️ 전체 보드' },
-        { id: 'bus', label: '🔵 BUMA · OLM 통신' },
-        { id: 'io', label: '🟢 MELDE · KOMDA 입출력' }
+        { id: 'all', label: '🗺️ 전체 구성' },
+        { id: 'bus', label: '🔵 BUMA · OLM 광통신' },
+        { id: 'io', label: '🟢 I.D랙 · MELDE/KOMDA' }
       ],
       legend: [
-        { color: 'var(--green)', label: 'CPU/입출력 보드' },
-        { color: 'var(--blue)', label: '광링크(OLM) 통신' },
+        { color: 'var(--green)', label: '연산/입출력' },
+        { color: 'var(--blue)', label: '광통신(OLM)' },
         { color: 'var(--amber)', label: 'I.D 랙' }
       ],
       tiers: [
-        { x: 14, y: 12, w: 412, h: 115, label: 'SIMIS 기반 전자연동장치 · I.D 랙' },
-        { x: 14, y: 142, w: 412, h: 375, label: '메인 랙 모듈 (전원·CPU · BUMA 0~6 · MELDE · KOMDA)' },
-        { x: 14, y: 532, w: 412, h: 332, label: 'OLM 광통신 연결 대상 (인접역 · LZB · IFC · EC/DSTT)' }
+        { x: 18, y: 18, w: 330, h: 622, label: '중앙 연산 · 입출력 (SIMIS · MELDE/KOMDA)' },
+        { x: 364, y: 18, w: 330, h: 622, label: '통신 마스터 · 광링크 (BUMA 0~6 → OLM)' },
+        { x: 710, y: 18, w: 452, h: 622, label: '외부 연동 연결 대상 (인접역 · LZB · IFC · EC/DSTT)' }
       ],
       wires: [
-        { d: 'M 90 365 L 90 560 L 68 560', color: 'var(--blue)', groups: 'all bus' },
-        { d: 'M 90 560 L 145 560', color: 'var(--blue)', groups: 'all bus' },
-        { d: 'M 220 365 L 220 560', color: 'var(--blue)', groups: 'all bus' },
-        { d: 'M 270 365 L 270 540 L 290 540 L 290 660', color: 'var(--blue)', groups: 'all bus' },
-        { d: 'M 335 365 L 335 540 L 380 540 L 380 660', color: 'var(--blue)', groups: 'all bus' },
-        { d: 'M 355 112 L 355 215', color: 'var(--green)', groups: 'all io' }
+        { d: 'M 320 260 L 390 260', color: 'var(--blue)', groups: 'all bus' },
+        { d: 'M 320 470 L 390 470', color: 'var(--green)', groups: 'all io' },
+        { d: 'M 660 150 L 740 120', color: 'var(--blue)', groups: 'all bus' },
+        { d: 'M 660 295 L 740 295', color: 'var(--blue)', groups: 'all bus' },
+        { d: 'M 660 440 L 740 440', color: 'var(--blue)', groups: 'all bus' },
+        { d: 'M 660 545 L 740 560', color: 'var(--green)', groups: 'all bus' }
       ],
       nodes: [
-        { id: 'simis', x: 26, y: 40, w: 225, h: 72, color: 'var(--green)', title: 'SICAS (SIMIS)', sub: 'Fail-safe microcomputer', groups: 'all bus io',
-          desc: 'Siemens Computer Aided Signaling. 3중화/비교기 기반의 페일세이프 전자연동장치입니다.', terms: ['VESUV3(동기·비교)', 'VENUS3(프로세서)', 'VESIN(인터럽트)'], basis: 'SICAS 양천구청 구성도' },
-        { id: 'id_rack', x: 266, y: 40, w: 148, h: 72, color: 'var(--amber)', title: 'I.D 랙', sub: 'Power Msg · FTGS 점/비점유', groups: 'all io',
-          desc: 'FTGS 궤도 점유/비점유 상태 및 전원 상태 메시지를 입력받아 MELDE 보드로 전달합니다.', terms: ['Power Message', 'FTGS 점유/비점유'], basis: 'I.D 랙 → MELDE 133·141·149·157' },
-        { id: 'cpu_grp', x: 26, y: 170, w: 80, h: 175, color: 'var(--green)', title: 'VESUV/N', sub: 'VESIN', groups: 'all bus io',
-          desc: '연동 연산을 담당하는 동기화/비교(VESUV3), 프로세서(VENUS3), 인터럽트(VESIN) 모듈입니다.', terms: ['VESUV3', 'VENUS3', 'VESIN'], basis: 'SIMIS 중앙처리부' },
-        { id: 'buma01', x: 116, y: 170, w: 96, h: 175, color: 'var(--blue)', title: 'BUMA 0 · 1', sub: '0:신도림 · 1:MODANA', groups: 'all bus',
-          desc: 'BUMA0은 OLM을 통해 신도림 SICAS(BUMA0) 및 LZB와 통신하며, BUMA1은 MODANA용입니다.', terms: ['BUMA0', 'BUMA1(For MODANA)'], basis: 'Bus Master 모듈' },
-        { id: 'buma26', x: 222, y: 170, w: 102, h: 175, color: 'var(--blue)', title: 'BUMA 2~6', sub: '2:IFC · 3~6:EC', groups: 'all bus',
-          desc: 'BUMA2는 OLM으로 IFC와 연결되고, BUMA3~6은 OLM 링을 통해 EC/DSTT(T71·T72·T73·T91)와 통신합니다.', terms: ['BUMA2→IFC', 'BUMA3~6→EC/DSTT'], basis: 'Bus Master 모듈' },
-        { id: 'melde_komda', x: 334, y: 170, w: 80, h: 175, color: 'var(--green)', title: 'MELDE', sub: 'KOMDA 입출력', groups: 'all io',
-          desc: 'MELDE2(디지털 입력 133, 141, 149, 157)로 FTGS 점유 등을 읽고, KOMDA2로 디지털 출력을 내보냅니다.', terms: ['MELDE2 (DI)', 'KOMDA2 (DO)', '133·141·149·157'], basis: '디지털 입출력 모듈' },
-        { id: 'sicas_sindorim', x: 26, y: 565, w: 120, h: 78, color: 'var(--blue)', title: '신도림 SICAS', sub: 'BUMA0 · LZB 연계', groups: 'all bus',
-          desc: 'OLM 광링크를 통해 인접역(신도림 SICAS BUMA0) 및 LZB 시스템과 연동 정보를 교환합니다.', terms: ['OLM', '신도림 SICAS', 'LZB'], basis: 'BUMA0 OLM 연결' },
-        { id: 'sicas_ifc', x: 158, y: 565, w: 112, h: 78, color: 'var(--blue)', title: 'IFC 연결', sub: 'BUMA2 ↔ OLM', groups: 'all bus',
-          desc: 'BUMA2의 OLM을 통해 인터페이스 컴퓨터(IFC)와 양방향 통신합니다.', terms: ['BUMA2', 'OLM', 'IFC'], basis: '상위 관제·LCC 인터페이스' },
-        { id: 'ec_t71', x: 26, y: 668, w: 190, h: 80, color: 'var(--green)', title: 'EC/DSTT [T71 · T72]', sub: '도림천 방면 STEKOP', groups: 'all bus',
-          desc: 'BUMA3~4 OLM을 통해 도림천 T71, T72 현장제어기(DEWEMO/DESIMO)와 연결됩니다.', terms: ['T71 도림천', 'T72 도림천', 'STEKOP'], basis: 'STEKOP 광링 연결' },
-        { id: 'ec_t73', x: 224, y: 668, w: 190, h: 80, color: 'var(--green)', title: 'EC/DSTT [T73 · T91]', sub: '신정네거리 · 신정기지', groups: 'all bus',
-          desc: 'BUMA5~6 OLM을 통해 신정네거리(T73), 신정기지(T91) 현장제어기와 연결됩니다.', terms: ['T73 신정네거리', 'T91 신정기지', 'STEKOP'], basis: 'STEKOP 광링 연결' }
+        { id: 'sicas_cpu', x: 42, y: 75, w: 278, h: 245, color: 'var(--green)', art: 'rack', title: '연산부 (SIMIS 중앙처리)', sub: 'VESUV · VENUS · VESIN 통합', spec: 'Fail-safe 3중화', groups: 'all bus io',
+          desc: '동기·비교(VESUV3), 프로세서(VENUS3), 인터럽트(VESIN) 모듈이 연동 논리를 안전하게 연산합니다.', terms: ['SIMIS', 'VESUV3', 'VENUS3', 'VESIN'], basis: 'SICAS 중앙연산부(간략)' },
+        { id: 'sicas_io', x: 42, y: 355, w: 278, h: 245, color: 'var(--amber)', art: 'pcb', title: '입출력부 (MELDE · KOMDA · I.D랙)', sub: 'FTGS 점유/비점유 · Power Msg', spec: 'DI 133·141·149·157', groups: 'all io',
+          desc: 'I.D 랙을 통해 들어온 FTGS 점유·비점유 및 전원 메시지를 MELDE2(디지털 입력)로 읽고 KOMDA2로 출력합니다.', terms: ['I.D 랙', 'MELDE2', 'KOMDA2', '133·141·149·157'], basis: 'SICAS 입출력부' },
+        { id: 'buma_top', x: 390, y: 75, w: 270, h: 235, color: 'var(--blue)', art: 'pcb', title: 'BUMA 0·1·2 → OLM', sub: '인접역 · LZB · MODANA · IFC', spec: '광링크 모듈(OLM)', groups: 'all bus',
+          desc: 'BUMA0은 신도림 SICAS 및 LZB, BUMA1은 MODANA, BUMA2는 IFC와 OLM 광통신으로 연결됩니다.', terms: ['BUMA0 (신도림·LZB)', 'BUMA1 (MODANA)', 'BUMA2 (IFC)'], basis: '상위·인접역 통신부' },
+        { id: 'buma_ec', x: 390, y: 345, w: 270, h: 255, color: 'var(--green)', art: 'pcb', title: 'BUMA 3~6 → OLM 링', sub: '현장제어기(EC/DSTT) 통신', spec: 'STEKOP 광링', groups: 'all bus',
+          desc: 'BUMA3~6의 이중화 OLM 광링을 통해 도림천·신정네거리·신정기지 STEKOP과 통신합니다.', terms: ['BUMA3~6', 'OLM 이중화 링'], basis: 'EC/DSTT 통신부' },
+        { id: 's_adj', x: 740, y: 55, w: 400, h: 120, color: 'var(--blue)', art: 'rack', title: '신도림 SICAS (BUMA0) · LZB', sub: '인접역 연동 및 ATP 연계', spec: 'OLM 광링크', groups: 'all bus',
+          desc: '신도림역 SICAS BUMA0 및 양천구청 LZB와 연동 정보를 주고받습니다.', terms: ['신도림 SICAS', 'LZB'], basis: 'BUMA0 연결' },
+        { id: 's_ifc', x: 740, y: 215, w: 400, h: 120, color: 'var(--blue)', art: 'console', title: 'IFC (인터페이스 컴퓨터)', sub: 'LCC · 신호사령 중계', spec: 'BUMA2 ↔ OLM', groups: 'all bus',
+          desc: 'BUMA2 OLM을 통해 IFC와 연결되어 취급 명령과 표시 정보를 교환합니다.', terms: ['IFC', 'BUMA2'], basis: 'BUMA2 연결' },
+        { id: 's_t71', x: 740, y: 375, w: 400, h: 110, color: 'var(--green)', art: 'rack', title: 'EC/DSTT [T71 · T72 도림천]', sub: 'STEKOP → DEWEMO / DESIMO', spec: 'BUMA3 · BUMA4', groups: 'all bus',
+          desc: '도림천 방면 T71, T72 현장제어기와 연결됩니다.', terms: ['T71 도림천', 'T72 도림천'], basis: 'BUMA3·4 연결' },
+        { id: 's_t73', x: 740, y: 505, w: 400, h: 110, color: 'var(--green)', art: 'rack', title: 'EC/DSTT [T73 신정네거리 · T91 신정기지]', sub: 'STEKOP → DEWEMO / DESIMO', spec: 'BUMA5 · BUMA6', groups: 'all bus',
+          desc: '신정네거리(T73), 신정기지(T91) 현장제어기와 연결됩니다.', terms: ['T73 신정네거리', 'T91 신정기지'], basis: 'BUMA5·6 연결' }
       ]
     },
 
     lzb: {
-      title: '🚆 LZB [ATP] (양천구청)',
+      title: '🚆 LZB [ATP] (간략 구성도)',
       modes: [
         { id: 'all', label: '🗺️ 전체 구성' },
-        { id: 'comm', label: '🔵 OLM · SICAS 연계' },
-        { id: 'tele', label: '🟢 STELA → FTGS/ATO' }
+        { id: 'comm', label: '🔵 SICAS · OLM 연동' },
+        { id: 'tele', label: '🟢 STELA → FTGS / ATO' }
       ],
       legend: [
-        { color: 'var(--blue)', label: 'SICAS/OLM 연계' },
-        { color: 'var(--green)', label: 'STELA 텔레그램' },
-        { color: 'var(--amber)', label: '전원/감시' }
+        { color: 'var(--blue)', label: 'SICAS/OLM' },
+        { color: 'var(--green)', label: 'STELA/FTGS/ATO' },
+        { color: 'var(--amber)', label: 'POWER/FAN' }
       ],
       tiers: [
-        { x: 14, y: 12, w: 412, h: 205, label: 'LZB (Continuous ATC) 중앙 연산 · 감시부' },
-        { x: 14, y: 232, w: 412, h: 250, label: '통신·전송 모듈 (OLM · V24KOP · STELA × 10)' },
-        { x: 14, y: 498, w: 412, h: 360, label: 'FTGS · ATO Loop Coil 연계부' }
+        { x: 18, y: 18, w: 350, h: 622, label: '중앙 제어 · 감시부 (LZB ATP)' },
+        { x: 384, y: 18, w: 350, h: 622, label: '광통신 · 텔레그램 송출부 (OLM · STELA × 10)' },
+        { x: 750, y: 18, w: 412, h: 622, label: '연계 설비 (SICAS · FTGS · ATO Loop Coil)' }
       ],
       wires: [
-        { d: 'M 105 200 L 105 530', color: 'var(--blue)', groups: 'all comm' },
-        { d: 'M 315 200 L 315 260', color: 'var(--green)', groups: 'all tele' },
-        { d: 'M 315 390 L 315 530', color: 'var(--green)', groups: 'all tele' },
-        { d: 'M 315 620 L 315 700', color: 'var(--green)', groups: 'all tele' }
+        { d: 'M 340 200 L 410 170', color: 'var(--blue)', groups: 'all comm' },
+        { d: 'M 340 420 L 410 430', color: 'var(--green)', groups: 'all tele' },
+        { d: 'M 710 170 L 780 140', color: 'var(--blue)', groups: 'all comm' },
+        { d: 'M 710 430 L 780 350', color: 'var(--green)', groups: 'all tele' },
+        { d: 'M 710 480 L 780 540', color: 'var(--green)', groups: 'all tele' }
       ],
       nodes: [
-        { id: 'lzb_cpu', x: 26, y: 42, w: 200, h: 150, color: 'var(--blue)', title: 'LZB 연산·감시 모듈', sub: 'VESUV·VENUS·VESPE·VESIN·BUMA', groups: 'all comm tele',
-          desc: 'Continuous ATC 연산과 통신을 총괄하는 메인 보드군과 V24KOP, MELDE(POWER/FAN 감시)로 구성됩니다.', terms: ['VESUV/VENUS/VESPE/VESIN', 'BUMA', 'V24KOP', 'MELDE (POWER/FAN)'], basis: 'LZB[ATP] 양천구청 구성도' },
-        { id: 'lzb_pwr', x: 242, y: 42, w: 172, h: 150, color: 'var(--amber)', title: 'POWER · FAN 감시', sub: 'MELDE 상태 입력', groups: 'all',
-          desc: 'LZB 랙의 전원(POWER) 및 냉각팬(FAN) 이상 여부를 MELDE 입력 모듈로 감시합니다.', terms: ['MELDE', 'POWER', 'FAN'], basis: '랙 상태 감시부' },
-        { id: 'lzb_olm', x: 26, y: 260, w: 165, h: 130, color: 'var(--blue)', title: 'OLM 광링크', sub: '신도림 BUMA0 ↔ SICAS', groups: 'all comm',
-          desc: '두 개의 OLM 모듈을 통해 신도림 SICAS(BUMA0) 및 양천구청 SICAS와 진로 정보를 주고받습니다.', terms: ['OLM × 2', '신도림 SICAS BUMA0', 'SICAS'], basis: '연동장치 ↔ LZB 연동' },
-        { id: 'stela', x: 208, y: 260, w: 206, h: 130, color: 'var(--green)', title: 'STELA × 10 슬롯', sub: '텔레그램 생성·송출', groups: 'all tele',
-          desc: '진로 구성 시 각 궤도회로 구간별 속도·정지 제한 텔레그램을 생성해 FTGS로 내려보냅니다.', terms: ['STELA (10개 모듈)', 'LZB 텔레그램'], basis: '연동시스템 진로설정 4단계' },
-        { id: 'lzb_ftgs', x: 208, y: 530, w: 206, h: 110, color: 'var(--green)', title: 'FTGS 연계', sub: '텔레그램 PCB · 스위칭 PCB', groups: 'all tele', jump: 'ftgs',
-          desc: 'STELA 출력이 FTGS 랙의 텔레그램 전환 PCB 및 스위칭 PCB로 전달되어 레일로 송출됩니다.', terms: ['텔레그램 PCB', '스위칭 PCB', 'FTGS'], basis: 'LZB ↔ FTGS 인터페이스' },
-        { id: 'ato_coil', x: 208, y: 695, w: 206, h: 135, color: 'var(--green)', title: 'REMEMO · ATO Loop Coil', sub: '정위치 정차 · 차상 통신', groups: 'all tele',
-          desc: 'REMEMO 모듈과 승강장 ATO Loop Coil을 통해 열차와 정밀 위치·출입문 제어 신호를 교환합니다.', terms: ['REMEMO', 'ATO Loop Coil'], basis: '현장 ATO 루프 코일' },
-        { id: 'lzb_sicas_box', x: 26, y: 530, w: 165, h: 130, color: 'var(--blue)', title: 'SICAS 연동 연결', sub: '신도림 / 양천구청', groups: 'all comm', jump: 'sicas',
-          desc: '진로 설정 시 SICAS에서 받은 진로·신호 조건을 LZB 텔레그램으로 변환합니다.', terms: ['신도림 SICAS', '양천구청 SICAS'], basis: 'LZB ↔ SICAS 연계' }
+        { id: 'lzb_main', x: 42, y: 75, w: 298, h: 270, color: 'var(--blue)', art: 'rack', title: 'LZB 중앙제어부 (ATP)', sub: '연산 · 통신(BUMA/V24KOP) 통합', spec: 'Continuous ATC', groups: 'all comm tele',
+          desc: '열차의 연속 속도 감시 및 정지 한계 연산을 담당하는 LZB 핵심 연산부입니다.', terms: ['VESUV/VENUS/VESPE/VESIN', 'BUMA', 'V24KOP'], basis: 'LZB[ATP] 양천구청(간략)' },
+        { id: 'lzb_mon', x: 42, y: 380, w: 298, h: 220, color: 'var(--amber)', art: 'pcb', title: '전원 · 냉각 감시 (MELDE)', sub: 'POWER · FAN 상태 입력', spec: '랙 감시부', groups: 'all',
+          desc: 'LZB 랙의 전원(POWER)과 냉각팬(FAN) 동작 상태를 MELDE로 상시 감시합니다.', terms: ['MELDE', 'POWER', 'FAN'], basis: 'LZB 감시부' },
+        { id: 'lzb_olm', x: 410, y: 75, w: 300, h: 220, color: 'var(--blue)', art: 'pcb', title: 'OLM 광링크', sub: 'SICAS 진로 정보 수신', spec: '신도림 · 양천구청', groups: 'all comm',
+          desc: '신도림 SICAS(BUMA0) 및 양천구청 SICAS와 광링크로 연결됩니다.', terms: ['OLM × 2', 'SICAS 연계'], basis: 'SICAS ↔ LZB' },
+        { id: 'lzb_stela', x: 410, y: 330, w: 300, h: 270, color: 'var(--green)', art: 'pcb', title: 'STELA × 10 슬롯', sub: '궤도별 텔레그램 생성', spec: '진로구성 시 전송', groups: 'all tele',
+          desc: '진로가 구성되면 해당 궤도 구간의 텔레그램을 생성해 FTGS와 ATO로 내려보냅니다.', terms: ['STELA (10개 모듈)'], basis: '진로설정 4단계' },
+        { id: 'lzb_out_sicas', x: 780, y: 75, w: 356, h: 145, color: 'var(--blue)', art: 'rack', title: '신도림 / 양천구청 SICAS', sub: '연동장치 상호 연계', spec: 'BUMA0 ↔ OLM', groups: 'all comm', jump: 'sicas',
+          desc: 'SICAS로부터 진로 설정·신호 조건을 전달받습니다.', terms: ['신도림 SICAS', '양천구청 SICAS'], basis: '연동 연계' },
+        { id: 'lzb_out_ftgs', x: 780, y: 255, w: 356, h: 165, color: 'var(--green)', art: 'pcb', title: 'FTGS (텔레그램 · 스위칭 PCB)', sub: '레일 텔레그램 송출', spec: 'FTGS 랙 연계', groups: 'all tele', jump: 'ftgs',
+          desc: 'FTGS의 텔레그램 전환 PCB 및 스위칭 PCB를 거쳐 현장 레일로 텔레그램을 보냅니다.', terms: ['텔레그램 PCB', '스위칭 PCB'], basis: 'LZB ↔ FTGS' },
+        { id: 'lzb_out_ato', x: 780, y: 455, w: 356, h: 150, color: 'var(--green)', art: 'track', title: 'REMEMO · ATO Loop Coil', sub: '정위치 정차 · 차상 통신', spec: '승강장 루프코일', groups: 'all tele',
+          desc: 'REMEMO 모듈과 승강장 ATO Loop Coil을 통해 열차와 직접 통신합니다.', terms: ['REMEMO', 'ATO Loop Coil'], basis: '현장 ATO' }
       ]
     },
 
     ftgs: {
       title: '🛤️ AF 궤도회로 (FTGS) 실내·실외',
       modes: [
-        { id: 'all', label: '🗺️ 실내+실외 전체' },
-        { id: 'tx', label: '🔵 송신 경로 (FSK/PSK)' },
-        { id: 'rx', label: '🔴 수신·복조·GF계전기' },
+        { id: 'all', label: '🗺️ 실내 + 실외 전체' },
+        { id: 'tx', label: '🔵 송신 (50~65V → 레일)' },
+        { id: 'rx', label: '🔴 수신 (레일 → 16.5V GF)' },
         { id: 'lzb', label: '🟢 LZB 텔레그램 전환' }
       ],
       legend: [
-        { color: 'var(--blue)', label: '송신 (50~65V)' },
-        { color: 'var(--red)', label: '수신 (0.3~16.5V)' },
-        { color: 'var(--green)', label: 'LZB/텔레그램' }
+        { color: 'var(--blue)', label: '송신 계통' },
+        { color: 'var(--red)', label: '수신 계통' },
+        { color: 'var(--green)', label: 'LZB 텔레그램' }
       ],
       tiers: [
-        { x: 14, y: 12, w: 412, h: 255, label: '실외 (현장 레일 · S-bond · C/B · D/C BOX)' },
-        { x: 14, y: 282, w: 412, h: 425, label: '실내 (O.T랙 · 후면랙 · 스위칭/증폭/송신/수신/복조/GF)' },
-        { x: 14, y: 722, w: 412, h: 140, label: '상위 연계 (LZB [STELA] ↔ 텔레그램전환 ↔ SICAS [MELDE])' }
+        { x: 18, y: 18, w: 190, h: 622, label: '연계 (LZB · SICAS)' },
+        { x: 222, y: 18, w: 540, h: 622, label: '기계실 실내 (송신 · 증폭 · 스위칭 · 수신1 · 복조 · 수신2 · GF)' },
+        { x: 776, y: 18, w: 386, h: 622, label: '실외 현장 (D/C BOX · C/B 절체/튜닝 · S-bond 레일)' }
       ],
       wires: [
-        { d: 'M 105 490 L 105 100', color: 'var(--blue)', groups: 'all tx' },
-        { d: 'M 155 72 L 285 72', color: 'var(--blue)', groups: 'all tx rx' },
-        { d: 'M 335 100 L 335 745', color: 'var(--red)', groups: 'all rx' },
-        { d: 'M 155 785 L 245 785 L 245 450 L 180 450', color: 'var(--green)', groups: 'all lzb' },
-        { d: 'M 265 450 L 210 450 L 210 755', color: 'var(--green)', groups: 'all lzb' }
+        { d: 'M 192 125 L 245 125', color: 'var(--green)', groups: 'all lzb' },
+        { d: 'M 420 125 L 445 125', color: 'var(--blue)', groups: 'all tx' },
+        { d: 'M 595 160 L 620 260', color: 'var(--blue)', groups: 'all tx' },
+        { d: 'M 745 270 L 795 165', color: 'var(--blue)', groups: 'all tx' },
+        { d: 'M 945 165 L 985 280', color: 'var(--blue)', groups: 'all tx rx' },
+        { d: 'M 985 380 L 945 485', color: 'var(--red)', groups: 'all rx' },
+        { d: 'M 795 485 L 745 360', color: 'var(--red)', groups: 'all rx' },
+        { d: 'M 620 380 L 580 480', color: 'var(--red)', groups: 'all rx' },
+        { d: 'M 445 495 L 415 495', color: 'var(--red)', groups: 'all rx' },
+        { d: 'M 255 495 L 192 495', color: 'var(--red)', groups: 'all rx' },
+        { d: 'M 510 420 L 340 245', color: 'var(--green)', groups: 'all lzb' }
       ],
       nodes: [
-        { id: 'ftgs_track', x: 26, y: 40, w: 388, h: 58, color: 'var(--blue)', title: '현장 레일 · S-bond', sub: '송신 S-bond → Track → 수신 S-bond', groups: 'all tx rx',
-          desc: '가청주파수(AF) 궤도 신호가 레일을 따라 전달됩니다. 비점유 시 FSK, 점유 시 PSK/차단 특성을 보입니다.', terms: ['Track 레일', 'S-bond'], basis: 'AF궤도회로 현장 구간' },
-        { id: 'cb_tx_out', x: 26, y: 112, w: 175, h: 78, color: 'var(--blue)', title: 'C/B 송신부 (실외)', sub: '절체(30~50V)·튜닝(25~50V)', groups: 'all tx',
-          desc: 'D/C BOX를 거쳐 들어온 송신 신호를 절체모듈(1-2: 30~50V)과 튜닝모듈(11-14: 25~50V, 9-10: 5~12V)로 정합해 C·D 단자로 보냅니다.', terms: ['절체모듈 30~50V', '튜닝모듈 25~50V', '출력 5~12V', '단자 C·D'], basis: 'AF궤도회로(FTGS) 실외 도면' },
-        { id: 'cb_rx_out', x: 238, y: 112, w: 175, h: 78, color: 'var(--red)', title: 'C/B 수신부 (실외)', sub: '튜닝(0.3~3V)·절체(0.3~0.6V)', groups: 'all rx',
-          desc: 'A·B 단자에서 받은 신호(act 0.5~3V)를 튜닝모듈(cable 0.3~0.8V)과 절체모듈(1-2: 0.3~0.6V)로 정합해 D/C BOX로 올립니다.', terms: ['단자 A·B', 'act 0.5~3V', 'cable 0.3~0.8V', '절체 0.3~0.6V'], basis: 'AF궤도회로(FTGS) 실외 도면' },
-        { id: 'dc_ot', x: 26, y: 202, w: 388, h: 52, color: 'var(--amber)', title: 'D/C BOX ↔ O.T 랙 ↔ FTGS 후면 랙 Plug', sub: '실내외 케이블 연결', groups: 'all tx rx',
-          desc: '현장 C/B 상단의 D/C BOX와 기계실 O.T 랙, FTGS 후면 랙 플러그를 통해 스위칭 PCB로 연결됩니다.', terms: ['D/C BOX', 'O.T 랙', 'FTGS 후면 랙 Plug'], basis: '실내외 경계 인터페이스' },
-        { id: 'sw_pcb', x: 26, y: 305, w: 175, h: 64, color: 'var(--blue)', title: '스위칭 PCB · 저항브릿지', sub: '송수신 절체 · 임피던스', groups: 'all tx rx lzb',
-          desc: 'LZB 연동 신호와 송신/수신 신호를 스위칭하고 저항브릿지를 거쳐 필터&증폭 PCB와 연결됩니다.', terms: ['스위칭 PCB', '저항브릿지'], basis: 'FTGS 실내 도면' },
-        { id: 'amp_pcb', x: 26, y: 385, w: 175, h: 72, color: 'var(--blue)', title: '필터&증폭 PCB', sub: '50~65V(3/4) · 9~12V(1/2)', groups: 'all tx',
-          desc: '송신 PCB 신호(1/2: 9~12V)를 증폭·필터링해 50~65V(3/4)로 저항브릿지·스위칭 PCB에 출력합니다.', terms: ['1/2: 9~12V', '3/4: 50~65V'], basis: 'FTGS 실내 송신부 기준전압' },
-        { id: 'tx_pcb', x: 26, y: 472, w: 175, h: 72, color: 'var(--blue)', title: '송신 PCB', sub: '비점유: FSK / 점유: PSK', groups: 'all tx lzb',
-          desc: '비점유 상태에서는 FSK, 열차 점유 상태에서는 PSK 변조 신호를 생성합니다.', terms: ['비점유: FSK', '점유: PSK'], basis: '송신 변조 방식' },
-        { id: 'rx1_pcb', x: 238, y: 305, w: 175, h: 98, color: 'var(--red)', title: '수신1 PCB', sub: '6.5V↑(I5/II8) · 12V · 1.3~2V', groups: 'all rx lzb',
-          desc: '스위칭 PCB에서 입력(6.5V↑)을 받아 E1/E2(점유 0.7V↓, 비점유 2.4V↑)를 텔레그램전환 PCB로 보내고, 복조PCB(1.3~2V)와 수신2PCB(12V)로 분기합니다.', terms: ['I5/II8: 6.5V↑', 'E1/E2: 0.3V↑', 'I6/II8: 12V', 'I7/II8: 1.3~2V'], basis: 'FTGS 실내 수신1 기준전압' },
-        { id: 'dem_pcb_in', x: 238, y: 416, w: 175, h: 62, color: 'var(--red)', title: '복조 PCB', sub: '변조 코드 복조', groups: 'all rx',
-          desc: '수신1 PCB의 I7/II8(1.3~2V) 신호를 복조해 수신2 PCB로 전달합니다.', terms: ['복조 PCB', '1.3~2V 입력'], basis: '수신 복조부' },
-        { id: 'rx2_pcb', x: 238, y: 492, w: 175, h: 72, color: 'var(--red)', title: '수신2 PCB', sub: '비트패턴 분석 · 16.5V(I11/II12)', groups: 'all rx',
-          desc: '비트패턴을 분석해 정상 비점유 조건이면 I11/II12 단자로 16.5V를 출력해 GF 계전기를 여자시킵니다.', terms: ['비트패턴 분석', 'I11/II12: 16.5V'], basis: 'FTGS 실내 수신2 기준전압' },
-        { id: 'gf_relay', x: 238, y: 580, w: 175, h: 68, color: 'var(--red)', title: 'GF 계전기', sub: '최종 궤도 계전기', groups: 'all rx',
-          desc: '수신2 PCB 출력(16.5V)으로 여자되어 SICAS [MELDE]에 비점유/점유 상태를 전달합니다.', terms: ['GF 계전기', 'SICAS MELDE 입력'], basis: '연동장치 인터페이스' },
-        { id: 'tc_pcb_in', x: 26, y: 745, w: 185, h: 98, color: 'var(--green)', title: '텔레그램전환 PCB ↔ LZB', sub: 'E1/E2 (점유0.7↓ / 비점유2.4↑)', groups: 'all lzb', jump: 'lzb',
-          desc: '수신1의 I/II채널 출력(E1/E2/GND)을 받아 LZB [STELA]와 텔레그램 전환 신호를 주고받습니다.', terms: ['LZB [STELA]', 'E1/GND · E2/GND', '점유0.7V↓/비점유2.4V↑'], basis: 'LZB 텔레그램 전환 조건' },
-        { id: 'sicas_melde_out', x: 238, y: 745, w: 175, h: 98, color: 'var(--red)', title: 'SICAS [MELDE]', sub: '궤도 점유·비점유 보고', groups: 'all rx', jump: 'sicas',
-          desc: 'GF 계전기 접점 상태가 I.D 랙을 거쳐 SICAS MELDE 보드로 입력됩니다.', terms: ['SICAS [MELDE]'], basis: '연동장치 점유 입력' }
+        { id: 'f_lzb', x: 32, y: 65, w: 160, h: 135, color: 'var(--green)', art: 'rack', title: 'LZB [STELA]', sub: '텔레그램 연동', spec: '양방향 통신', groups: 'all lzb', jump: 'lzb',
+          desc: '텔레그램 전환 PCB 및 스위칭 PCB와 LZB [STELA]가 텔레그램을 주고받습니다.', terms: ['LZB [STELA]'], basis: 'FTGS 실내 도면' },
+        { id: 'f_tc', x: 245, y: 65, w: 175, h: 135, color: 'var(--green)', art: 'pcb', title: '텔레그램 전환 PCB', sub: 'E1/E2 감시 출력', spec: '점유0.7↓/비점유2.4↑', groups: 'all lzb',
+          desc: '수신1의 E1/E2 출력(점유 0.7V↓, 비점유 2.4V↑)을 받아 LZB 텔레그램을 절체합니다.', terms: ['E1/GND', 'E2/GND', '송신PCB 제어'], basis: 'FTGS 실내 도면' },
+        { id: 'f_tx', x: 445, y: 65, w: 150, h: 135, color: 'var(--blue)', art: 'pcb', title: '송신 · 필터&증폭', sub: 'FSK/PSK → 50~65V', spec: '1/2:9~12V · 3/4:50~65V', groups: 'all tx',
+          desc: '송신 PCB(비점유 FSK / 점유 PSK, 9~12V) 출력을 필터&증폭 PCB가 50~65V(3/4)로 증폭해 저항브릿지로 보냅니다.', terms: ['송신 PCB', '필터&증폭 50~65V', '저항브릿지'], basis: 'FTGS 실내 송신부' },
+        { id: 'f_sw', x: 615, y: 235, w: 130, h: 165, color: 'var(--blue)', art: 'pcb', title: '스위칭 · 후면랙', sub: 'O.T랙 ↔ D/C BOX', spec: '송·수신 경계', groups: 'all tx rx lzb',
+          desc: '스위칭 PCB와 FTGS 후면 랙 Plug, O.T 랙을 거쳐 실외 D/C BOX로 연결됩니다.', terms: ['스위칭 PCB', '후면랙 Plug', 'O.T 랙'], basis: '실내외 경계' },
+        { id: 'f_cb_tx', x: 795, y: 75, w: 165, h: 170, color: 'var(--blue)', art: 'pcb', title: 'C/B 송신부 (실외)', sub: '절체 · 튜닝모듈', spec: '30~50V / 25~50V / 5~12V', groups: 'all tx',
+          desc: 'D/C BOX에서 들어온 송신 신호를 절체모듈(1-2: 30~50V)과 튜닝모듈(11-14: 25~50V, 9-10: 5~12V)로 정합해 단자 C·D로 내보냅니다.', terms: ['절체 30~50V', '튜닝 25~50V', '단자 C·D 5~12V'], basis: 'FTGS 실외 도면' },
+        { id: 'f_rail', x: 985, y: 235, w: 158, h: 175, color: 'var(--blue)', art: 'track', title: '현장 레일 · S-bond', sub: 'D/C BOX · 궤도구간', spec: 'A·B·C·D 단자', groups: 'all tx rx',
+          desc: '송신 C·D 단자에서 레일을 따라 전달된 AF 신호가 수신 A·B 단자로 들어옵니다.', terms: ['S-bond', '레일', 'D/C BOX'], basis: '현장 궤도구간' },
+        { id: 'f_cb_rx', x: 795, y: 405, w: 165, h: 170, color: 'var(--red)', art: 'pcb', title: 'C/B 수신부 (실외)', sub: '튜닝 · 절체모듈', spec: 'act 0.5~3V · cable 0.3~0.8V', groups: 'all rx',
+          desc: 'A·B 단자 신호(act 0.5~3V)를 튜닝모듈(cable 0.3~0.8V)과 절체모듈(1-2: 0.3~0.6V)로 정합해 실내로 올립니다.', terms: ['act 0.5~3V', 'cable 0.3~0.8V', '절체 0.3~0.6V'], basis: 'FTGS 실외 도면' },
+        { id: 'f_rx1', x: 445, y: 420, w: 140, h: 175, color: 'var(--red)', art: 'pcb', title: '수신1 · 복조 PCB', sub: 'I5/II8:6.5V↑ · I7:1.3~2V', spec: 'I6/II8: 12V', groups: 'all rx lzb',
+          desc: '수신1(입력 6.5V↑, E1/E2 0.3V↑)에서 복조PCB(1.3~2V) 및 수신2PCB(12V)로 신호를 보냅니다.', terms: ['6.5V↑', '0.3V↑', '1.3~2V', '12V'], basis: 'FTGS 실내 수신부' },
+        { id: 'f_rx2', x: 245, y: 420, w: 170, h: 175, color: 'var(--red)', art: 'pcb', title: '수신2 · GF 계전기', sub: '비트패턴 분석 → GF 여자', spec: 'I11/II12: 16.5V', groups: 'all rx',
+          desc: '수신2 PCB가 비트패턴을 분석해 16.5V(I11/II12)를 출력, GF 계전기를 여자시킵니다.', terms: ['수신2 PCB 16.5V', 'GF 계전기'], basis: 'FTGS 실내 수신2' },
+        { id: 'f_sicas', x: 32, y: 420, w: 160, h: 175, color: 'var(--red)', art: 'rack', title: 'SICAS [MELDE]', sub: '점유·비점유 보고', spec: 'I.D 랙 경유', groups: 'all rx', jump: 'sicas',
+          desc: 'GF 계전기 접점 상태가 SICAS [MELDE] 보드로 입력됩니다.', terms: ['SICAS [MELDE]'], basis: '연동장치 보고' }
       ]
     },
 
@@ -711,37 +533,38 @@
         { color: 'var(--blue)', label: '표시 60V' }
       ],
       tiers: [
-        { x: 14, y: 12, w: 412, h: 205, label: '전원 분전함 · 랙 퓨즈 (FUSE 6.3A · 2A · 16A · 0.4A)' },
-        { x: 14, y: 232, w: 412, h: 270, label: '기계실 제어부 (SICAS · STEKOP K/M · DEWEMO X1~X4)' },
-        { x: 14, y: 518, w: 412, h: 345, label: 'O.T랙 → 기구함 → 현장 선로전환기 (쌍동/단동 · 정/반위)' }
+        { x: 18, y: 18, w: 250, h: 622, label: '전원 분전함 · 랙 퓨즈 (6.3A · 2A · 16A · 0.4A)' },
+        { x: 284, y: 18, w: 460, h: 622, label: '기계실 (STEKOP K/M · DEWEMO X1~X4 · O.T랙)' },
+        { x: 760, y: 18, w: 402, h: 622, label: '현장 (기구함 · 쌍동/단동 선로전환기 · 정/반위)' }
       ],
       wires: [
-        { d: 'M 110 112 L 110 140', color: 'var(--amber)', groups: 'all pwr' },
-        { d: 'M 110 202 L 110 258', color: 'var(--amber)', groups: 'all pwr ctrl' },
-        { d: 'M 325 112 L 325 258', color: 'var(--red)', groups: 'all pwr ctrl' },
-        { d: 'M 185 305 L 240 305', color: 'var(--green)', groups: 'all ctrl' },
-        { d: 'M 220 480 L 220 545', color: 'var(--red)', groups: 'all ctrl' },
-        { d: 'M 335 480 L 335 545', color: 'var(--blue)', groups: 'all ind' },
-        { d: 'M 220 618 L 220 650', color: 'var(--red)', groups: 'all ctrl ind' },
-        { d: 'M 220 715 L 220 745', color: 'var(--blue)', groups: 'all ctrl ind' }
+        { d: 'M 244 135 L 310 135', color: 'var(--amber)', groups: 'all pwr' },
+        { d: 'M 244 330 L 310 330', color: 'var(--amber)', groups: 'all pwr ctrl' },
+        { d: 'M 244 505 L 490 505 L 490 420', color: 'var(--red)', groups: 'all pwr ctrl' },
+        { d: 'M 435 160 L 490 220', color: 'var(--green)', groups: 'all ctrl' },
+        { d: 'M 435 280 L 490 280', color: 'var(--blue)', groups: 'all ind' },
+        { d: 'M 635 320 L 665 320', color: 'var(--red)', groups: 'all ctrl ind' },
+        { d: 'M 728 320 L 785 260', color: 'var(--red)', groups: 'all ctrl ind' },
+        { d: 'M 935 260 L 975 260', color: 'var(--blue)', groups: 'all ctrl ind' },
+        { d: 'M 975 450 L 728 450', color: 'var(--blue)', groups: 'all ind', reverse: true }
       ],
       nodes: [
-        { id: 'dw_pwr', x: 26, y: 40, w: 180, h: 72, color: 'var(--amber)', title: '전원 분전함 (DC24V/AC110V)', sub: '랙 좌측 벽면 FUSE 6.3A', groups: 'all pwr',
-          desc: '분전함의 DC24V(좌측 벽면 FUSE 6.3A → Filter 16A → OLM FUSE 2A)와 AC110V가 랙으로 공급됩니다.', terms: ['DC24V', 'AC110V', 'FUSE 6.3A', 'OLM FUSE 2A'], basis: 'DEWEMO 전원계통도(랙 후면 상단)' },
-        { id: 'dw_fuse', x: 222, y: 40, w: 192, h: 162, color: 'var(--amber)', title: '랙 전면 하단 퓨즈', sub: '모터 16A(L/N) · 제어 0.4A(+/-)', groups: 'all pwr ctrl',
-          desc: '모터전원 FUSE 16A(10:L, 11:N → X2 4/5)와 제어전원 FUSE 0.4A(+/- → X2 7/10)가 위치합니다. 반복 단선 시 누전 또는 DEWEMO 고장을 의심합니다.', terms: ['모터 FUSE 16A (L/N)', '제어 FUSE 0.4A (+/-)', 'X1: DC24V'], basis: 'DEWEMO 전원계통도(랙 전면 하단)' },
-        { id: 'dw_olm', x: 26, y: 126, w: 180, h: 76, color: 'var(--blue)', title: '랙 후면 상단 (-XM · OLM)', sub: 'Filter 16A · OLM A1/B1', groups: 'all pwr',
-          desc: 'Filter 16A Z5와 OLM FUSE 2A, 단자대 -XM을 거쳐 OLM G12-1300(A1, B1)에 24V DC를 공급합니다.', terms: ['Filter 16A', '-XM', 'OLM G12-1300'], basis: 'DEWEMO 전원계통도' },
-        { id: 'dw_stekop', x: 26, y: 258, w: 158, h: 130, color: 'var(--green)', title: 'STEKOP (K출력 / M입력)', sub: 'KANAL 1/2 · K-6(Fail) 리셋', groups: 'all ctrl ind',
-          desc: 'K 출력(11/12/1/2)으로 DEWEMO의 HS1/HS2(L/R)를 제어하고, M 입력으로 표시전원 입/출력을 감시합니다. 출력라인 소등 시 퓨즈 점검, 입력라인 소등 시 표시전원 측 점검, K-6(Fail) 소등 시 STEKOP 리셋.', terms: ['K 출력 (11/12/1/2)', 'M 입력 (표시전원 감시)', 'K-6 Fail 리셋'], basis: 'DEWEMO·STEKOP 감시 도면' },
-        { id: 'dw_board', x: 202, y: 258, w: 212, h: 222, color: 'var(--blue)', title: 'DEWEMO 본체 (SIEMENS)', sub: 'X1(표시) · X2(전원) · X3(출력) · X4(표시)', groups: 'all pwr ctrl ind',
-          desc: 'X1(1,2 표시전원), X2(1~10 AC110V/DC24V), X3(모터전원 출력 6-8:A, 1-8:B, 단동 1-8 / 제어출력 3,5), X4(표시전원 9번:+ Right, - Left / 4·5·9·10).', terms: ['X1: 1·2', 'X2: 1~10', 'X3: 1~8', 'X4: 1~12', 'HS1/HS2 (L/R)'], basis: 'DEWEMO 단자대 규격' },
-        { id: 'dw_ot', x: 26, y: 545, w: 388, h: 72, color: 'var(--red)', title: 'O.T 랙 (실내 ↔ 실외 경계)', sub: '60V (표시) · 24V (제어) · 110V (모터)', groups: 'all ctrl ind',
-          desc: 'DEWEMO에서 출력된 60V 표시선, 24V 제어선, 110V 모터 동력선이 O.T랙을 통해 현장 기구함으로 나갑니다.', terms: ['60V 표시선', '24V 제어선', '110V 모터선'], basis: 'EC/DSTT 기계실→현장' },
-        { id: 'dw_box', x: 26, y: 635, w: 388, h: 68, color: 'var(--amber)', title: '현장 기구함', sub: '쌍동/단동 분기 · 반위 시 3/4 극성 바뀜', groups: 'all ctrl ind',
-          desc: '기구함에서 현장 선로전환기로 선로가 분기됩니다. 표시전원 3/4번은 반위(Left) 전환 시 극성이 바뀝니다.', terms: ['기구함', '반위 시 3/4 극성 변경'], basis: '표시전원 측 점검 도면' },
-        { id: 'dw_point', x: 26, y: 722, w: 388, h: 122, color: 'var(--blue)', title: '선로전환기 (쌍동·단동)', sub: '제어계전기 · 회로제어기 · 정위(+)/반위(-)', groups: 'all ctrl ind',
-          desc: '정위(Right, +)는 회로제어기만 경유, 반위(Left, -)는 제어계전기와 회로제어기 둘 다 경유합니다. DEWEMO X4(10,9,5,4)로 표시가 복귀합니다.', terms: ['(+) 회로제어기만', '(-) 둘 다 경유', 'X4 10·9·5·4'], basis: '표시전원 측 점검(Left-정위) 도면' }
+        { id: 'dw_f1', x: 38, y: 65, w: 206, h: 145, color: 'var(--amber)', art: 'fuse', title: '분전함 · 랙 후면 상단', sub: 'DC24V · Filter 16A · OLM 2A', spec: '좌측벽면 FUSE 6.3A', groups: 'all pwr',
+          desc: '분전함 DC24V가 랙 좌측 FUSE(6.3A), Filter 16A, OLM FUSE(2A), -XM을 거쳐 OLM(A1/B1)과 DEWEMO X1으로 공급됩니다.', terms: ['FUSE 6.3A', 'OLM FUSE 2A', 'Filter 16A', '-XM'], basis: 'DEWEMO 전원계통도' },
+        { id: 'dw_f2', x: 38, y: 245, w: 206, h: 165, color: 'var(--amber)', art: 'fuse', title: '랙 전면 하단 · 제어퓨즈', sub: 'DC24V (+/-) → X2 7/10', spec: '제어 FUSE 0.4A', groups: 'all pwr ctrl',
+          desc: '제어전원 DC24V(+/-)가 FUSE 0.4A를 거쳐 DEWEMO X2 7·10번으로 공급됩니다.', terms: ['제어 FUSE 0.4A (+/-)', 'X2 7·10'], basis: '랙 전면 하단' },
+        { id: 'dw_f3', x: 38, y: 435, w: 206, h: 165, color: 'var(--red)', art: 'fuse', title: '랙 전면 하단 · 모터퓨즈', sub: 'AC110V (10:L / 11:N)', spec: '모터 FUSE 16A', groups: 'all pwr ctrl',
+          desc: '모터전원 AC110V가 FUSE 16A를 거쳐 X2 4·5번으로 들어가고, 반복 단선 시 누전이나 DEWEMO 고장을 점검합니다.', terms: ['모터 FUSE 16A (L/N)', 'X2 4·5'], basis: '랙 전면 하단' },
+        { id: 'dw_stk', x: 305, y: 65, w: 145, h: 255, color: 'var(--green)', art: 'pcb', title: 'STEKOP (K/M)', sub: 'K출력 · M표시감시', spec: 'K-6 Fail 리셋', groups: 'all ctrl ind',
+          desc: 'K 출력(11/12/1/2)으로 HS1/HS2를 제어하고, M 입력으로 표시전원 입출력을 감시합니다(출력 소등→퓨즈, 입력 소등→표시전원).', terms: ['K 출력', 'M 입력', 'K-6 Fail 리셋'], basis: 'STEKOP 감시 도면' },
+        { id: 'dw_bd', x: 475, y: 155, w: 160, h: 285, color: 'var(--blue)', art: 'rack', title: 'DEWEMO 본체', sub: 'X1 · X2 · X3 · X4', spec: 'HS1(L)/HS2(R)', groups: 'all pwr ctrl ind',
+          desc: 'X1(표시24V), X2(AC110V/DC24V), X3(모터출력 6-8:A, 1-8:B, 단동 1-8 / 제어 3,5), X4(표시 9번:+ Right, - Left / 4·5·9·10).', terms: ['X1:1·2', 'X2:1~10', 'X3:1~8', 'X4:1~12'], basis: 'DEWEMO 단자 규격' },
+        { id: 'dw_ot', x: 655, y: 205, w: 74, h: 270, color: 'var(--red)', art: 'pcb', title: 'O.T 랙', sub: '60V/24V/110V', spec: '실내외 경계', groups: 'all ctrl ind',
+          desc: '60V 표시선, 24V 제어선, 110V 모터선이 O.T랙을 통과합니다.', terms: ['60V·24V·110V'], basis: 'EC/DSTT' },
+        { id: 'dw_box', x: 785, y: 155, w: 150, h: 195, color: 'var(--amber)', art: 'fuse', title: '현장 기구함', sub: '쌍동/단동 분기', spec: '반위 시 3/4 극성변경', groups: 'all ctrl ind',
+          desc: '기구함 단자대를 거쳐 선로전환기로 분기됩니다. 반위 시 3/4번 극성이 바뀝니다.', terms: ['기구함', '3/4 극성 변경'], basis: '표시전원 점검 도면' },
+        { id: 'dw_pt', x: 975, y: 155, w: 165, h: 350, color: 'var(--blue)', art: 'point', title: '쌍동/단동 전환기', sub: '제어계전기 · 회로제어기', spec: '(+)회로제어기 / (-)둘다', groups: 'all ctrl ind',
+          desc: '정위(Right, +)는 회로제어기만, 반위(Left, -)는 제어계전기·회로제어기 둘 다 경유 후 X4(10·9·5·4)로 표시가 복귀합니다.', terms: ['정위(Right +)', '반위(Left -)', 'X4 10·9·5·4'], basis: '표시전원 측 점검' }
       ]
     },
 
@@ -751,7 +574,7 @@
         { id: 'all', label: '🗺️ 전체 계통' },
         { id: 'lamp', label: '🔴 신호등구 (AC110V 80mA↑)' },
         { id: 'route_ind', label: '🔵 진로표시기 (AR · 다진로)' },
-        { id: 'pwr', label: '🟡 전원·퓨즈 계통' }
+        { id: 'pwr', label: '🟡 전원·퓨즈 (0.2A)' }
       ],
       legend: [
         { color: 'var(--amber)', label: '전원/퓨즈 0.2A' },
@@ -759,38 +582,41 @@
         { color: 'var(--blue)', label: 'AR/진로표시기' }
       ],
       tiers: [
-        { x: 14, y: 12, w: 412, h: 185, label: '전원 분전함 · 랙 퓨즈 (FUSE 6.3A · 2A · 신호기 0.2A)' },
-        { x: 14, y: 212, w: 412, h: 310, label: '기계실 (DESIMO S0/S1 · STEKOP → AR 계전기)' },
-        { x: 14, y: 538, w: 412, h: 325, label: 'O.T반 → 기구함 → 현장 신호기 및 (다)진로표시기' }
+        { x: 18, y: 18, w: 250, h: 622, label: '전원 분전함 · 랙 퓨즈 (6.3A · 2A · 신호기 0.2A)' },
+        { x: 284, y: 18, w: 460, h: 622, label: '기계실 (DESIMO S0/S1 · STEKOP → AR 계전기 · OT반)' },
+        { x: 760, y: 18, w: 402, h: 622, label: '현장 (기구함 · 주신호기 · 진로/다진로표시기)' }
       ],
       wires: [
-        { d: 'M 110 110 L 110 245', color: 'var(--amber)', groups: 'all pwr' },
-        { d: 'M 325 110 L 325 245', color: 'var(--amber)', groups: 'all pwr lamp' },
-        { d: 'M 110 470 L 110 565', color: 'var(--red)', groups: 'all lamp' },
-        { d: 'M 325 470 L 325 565', color: 'var(--blue)', groups: 'all route_ind' },
-        { d: 'M 220 635 L 220 665', color: 'var(--red)', groups: 'all lamp route_ind' },
-        { d: 'M 220 730 L 220 755', color: 'var(--blue)', groups: 'all lamp route_ind' }
+        { d: 'M 244 135 L 310 135', color: 'var(--amber)', groups: 'all pwr' },
+        { d: 'M 244 355 L 310 210', color: 'var(--amber)', groups: 'all pwr lamp' },
+        { d: 'M 244 480 L 310 480', color: 'var(--amber)', groups: 'all pwr route_ind' },
+        { d: 'M 530 190 L 645 190', color: 'var(--red)', groups: 'all lamp' },
+        { d: 'M 530 470 L 645 470', color: 'var(--blue)', groups: 'all route_ind' },
+        { d: 'M 728 320 L 785 320', color: 'var(--red)', groups: 'all lamp route_ind' },
+        { d: 'M 935 320 L 975 320', color: 'var(--blue)', groups: 'all lamp route_ind' }
       ],
       nodes: [
-        { id: 'ds_pwr', x: 26, y: 40, w: 185, h: 140, color: 'var(--amber)', title: '분전함 · 랙 후면 상단', sub: 'DC24V(6.3A) · Filter 16A · OLM 2A', groups: 'all pwr',
-          desc: '전원 분전함 DC24V가 랙 전면 좌측 FUSE(6.3A), Filter 16A, OLM FUSE(2A), -XM을 거쳐 DESIMO Front plug(S0)에 24V를 공급합니다.', terms: ['FUSE 6.3A', 'Filter 16A', 'OLM FUSE 2A', '-XM'], basis: 'DESIMO 전원계통도 1' },
-        { id: 'ds_fuse', x: 226, y: 40, w: 188, h: 140, color: 'var(--amber)', title: '랙 후면 하단 · 신호기전원', sub: 'AC110V · FUSE 0.2A (L/N)', groups: 'all pwr lamp route_ind',
-          desc: 'AC110V L/N이 신호기전원 FUSE(0.2A)를 거쳐 DESIMO 12·14번 단자 및 AR 계전기로 공급됩니다.', terms: ['AC110V L/N', 'FUSE 0.2A', '단자 12·14'], basis: 'DESIMO 전원계통도 1·2' },
-        { id: 'ds_board', x: 26, y: 245, w: 196, h: 235, color: 'var(--red)', title: 'DESIMO (WAGO-pin rail)', sub: 'S0·S1 (AC110V 80mA↑) · IK1/IK2', groups: 'all lamp',
-          desc: 'WAGO 핀레일(12·14 입력, 9·10 S0 / 11·13 S1 출력)로 신호등구 AC110V(전류 80mA↑)를 공급합니다. IK1·IK2 황색 점등/소등 시 기준전류 이하 장애입니다.', terms: ['WAGO-pin rail 9·10·11·13', 'S0·S1 (80mA↑)', 'IK1·IK2 전류감시'], basis: 'DESIMO 전원계통도 1·2' },
-        { id: 'ds_ar', x: 238, y: 245, w: 176, h: 235, color: 'var(--blue)', title: 'STEKOP → AR 계전기', sub: 'Left/Straight/Right · 다진로(1~4)', groups: 'all route_ind',
-          desc: 'STEKOP 신호로 AR 계전기를 제어합니다. 일반 진로표시기는 AC110V(FUSE 0.2A, Left/Straight/Right)를, 다진로표시기는 DC24V(FUSE 0.2A, 1·2·3·4)를 출력합니다.', terms: ['STEKOP 제어', 'AR (Left/Straight/Right)', '다진로 AR 1~4 (DC24V)'], basis: 'DESIMO 전원계통도 2·2-1' },
-        { id: 'ds_ot', x: 26, y: 565, w: 388, h: 68, color: 'var(--red)', title: 'O.T 반 (실내 ↔ 실외)', sub: '110V 등구 · 진로표시 제어선', groups: 'all lamp route_ind',
-          desc: 'DESIMO의 S0/S1(AC110V)과 AR 계전기의 진로표시 출력선(AC110V 또는 다진로 DC24V)이 O.T반을 경유합니다.', terms: ['O.T반', 'AC110V / DC24V'], basis: 'DESIMO 전원계통도 2' },
-        { id: 'ds_box', x: 26, y: 652, w: 388, h: 68, color: 'var(--amber)', title: '현장 기구함', sub: '신호기 · 진로표시기 분기', groups: 'all lamp route_ind',
-          desc: '실외 현장 기구함 단자대를 거쳐 각 신호기 등구와 진로표시기로 연결됩니다.', terms: ['기구함'], basis: 'EC/DSTT 현장 분기' },
-        { id: 'ds_sig', x: 26, y: 740, w: 388, h: 105, color: 'var(--blue)', title: '신호기 및 (다)진로표시기', sub: '주신호등(S0/S1) · 진로표시(좌/직/우 · 1~4)', groups: 'all lamp route_ind',
-          desc: 'S0/S1 신호등구 현시(80mA↑ 유지)와 진로표시기(Left/Straight/Right 또는 다진로 1~4)를 점등합니다.', terms: ['주신호기 S0/S1', '진로표시기 L/S/R', '다진로표시기 1~4'], basis: '현장 신호기·진로표시기' }
+        { id: 'ds_f1', x: 38, y: 65, w: 206, h: 175, color: 'var(--amber)', art: 'fuse', title: '분전함 · 랙 후면 상단', sub: 'DC24V · Filter 16A · OLM 2A', spec: '좌측벽면 FUSE 6.3A', groups: 'all pwr',
+          desc: 'DC24V가 랙 좌측 FUSE(6.3A), Filter 16A, OLM FUSE(2A), -XM을 거쳐 DESIMO Front plug(S0)에 공급됩니다.', terms: ['FUSE 6.3A', 'OLM FUSE 2A', '-XM'], basis: 'DESIMO 전원계통도 1' },
+        { id: 'ds_f2', x: 38, y: 270, w: 206, h: 155, color: 'var(--amber)', art: 'fuse', title: '랙 후면 하단 · 신호기전원', sub: 'AC110V (L/N) → 12·14번', spec: '신호기 FUSE 0.2A', groups: 'all pwr lamp',
+          desc: 'AC110V가 신호기전원 FUSE(0.2A)를 거쳐 DESIMO 12·14번 단자로 공급됩니다.', terms: ['AC110V L/N', 'FUSE 0.2A', '12·14번'], basis: 'DESIMO 전원계통도 1' },
+        { id: 'ds_f3', x: 38, y: 450, w: 206, h: 150, color: 'var(--amber)', art: 'fuse', title: '진로표시기 전원 퓨즈', sub: '일반 110V / 다진로 24V', spec: 'FUSE 0.2A', groups: 'all pwr route_ind',
+          desc: '일반 진로표시기는 AC110V(FUSE 0.2A), 다진로표시기는 DC24V(FUSE 0.2A)를 AR 계전기에 공급합니다.', terms: ['AC110V 0.2A', '다진로 DC24V 0.2A'], basis: 'DESIMO 전원계통도 2·2-1' },
+        { id: 'ds_bd', x: 310, y: 65, w: 220, h: 265, color: 'var(--red)', art: 'rack', title: 'DESIMO (WAGO-pin rail)', sub: 'S0·S1 (9·10 / 11·13) · IK1/IK2', spec: 'AC110V · 80mA↑', groups: 'all lamp',
+          desc: 'WAGO 핀레일 9·10(S0), 11·13(S1)으로 등구 전원을 출력하며 80mA 이상 전류를 감시합니다(IK1·IK2 황색 기준전류 미달 감시).', terms: ['WAGO 9·10·11·13', '80mA↑', 'IK1·IK2'], basis: 'DESIMO 전원계통도 1·2' },
+        { id: 'ds_ar', x: 310, y: 360, w: 220, h: 240, color: 'var(--blue)', art: 'pcb', title: 'STEKOP → AR 계전기', sub: 'L/S/R(110V) · 다진로 1~4(24V)', spec: '진로표시기 제어', groups: 'all route_ind',
+          desc: 'STEKOP 신호로 AR 계전기(Left/Straight/Right 또는 다진로 1·2·3·4)를 구동해 진로표시기를 점등합니다.', terms: ['STEKOP 제어', 'AR (L/S/R)', '다진로 AR 1~4'], basis: 'DESIMO 전원계통도 2·2-1' },
+        { id: 'ds_ot', x: 645, y: 170, w: 83, h: 330, color: 'var(--red)', art: 'pcb', title: 'O.T 반', sub: '110V/24V', spec: '실내외 경계', groups: 'all lamp route_ind',
+          desc: '주신호등(S0/S1) 및 진로표시기 선로가 O.T반을 경유해 실외로 나갑니다.', terms: ['O.T반'], basis: 'DESIMO 2' },
+        { id: 'ds_box', x: 785, y: 215, w: 150, h: 220, color: 'var(--amber)', art: 'fuse', title: '현장 기구함', sub: '신호기 · 진로표시기 분기', spec: '실외 단자대', groups: 'all lamp route_ind',
+          desc: '현장 기구함 단자대에서 신호기 각 등구와 진로표시기로 연결됩니다.', terms: ['기구함'], basis: '현장 분기' },
+        { id: 'ds_sig', x: 975, y: 155, w: 165, h: 350, color: 'var(--blue)', art: 'signal', title: '신호기 · 진로표시기', sub: 'S0/S1 등구 · 좌/직/우 · 1~4', spec: 'AC110V / DC24V', groups: 'all lamp route_ind',
+          desc: '주신호기(황/녹/적 등구)와 진로표시기(Left/Straight/Right 또는 다진로 1~4)를 현시합니다.', terms: ['신호기 S0/S1', '진로표시기 L/S/R', '다진로 1~4'], basis: '현장 신호기' }
       ]
     }
   };
 
-  /* ==================== 렌더링 & 인터랙션 엔진 ==================== */
+  /* ==================== 렌더링 & 인터랙션 ==================== */
   const svg = document.getElementById('mainSvg');
   const modeBar = document.getElementById('modeBar');
   const legendBox = document.getElementById('legendBox');
@@ -799,7 +625,6 @@
   const layer = document.getElementById('canvasLayer');
 
   let currentPart = 'overview';
-  let currentMode = 'all';
   let scale = 1, tx = 0, ty = 0;
 
   function el(tag, attrs = {}, text = '') {
@@ -813,11 +638,8 @@
     currentPart = partKey;
     const part = PARTS[partKey];
     headerTitle.textContent = part.title;
-
-    // 상단 파트 탭 활성화
     document.querySelectorAll('.part-tab').forEach(b => b.classList.toggle('active', b.dataset.part === partKey));
 
-    // 모드 바 렌더
     modeBar.innerHTML = '';
     part.modes.forEach((m, idx) => {
       const btn = document.createElement('button');
@@ -829,7 +651,6 @@
       modeBar.appendChild(btn);
     });
 
-    // 범례 렌더
     legendBox.innerHTML = '';
     part.legend.forEach(l => {
       const item = document.createElement('div');
@@ -838,16 +659,13 @@
       legendBox.appendChild(item);
     });
 
-    // SVG 조립
     svg.innerHTML = '';
 
-    // 1) 구역 박스
     part.tiers.forEach(t => {
-      svg.appendChild(el('rect', { x: t.x, y: t.y, width: t.w, height: t.h, rx: 12, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
-      svg.appendChild(el('text', { x: t.x + 12, y: t.y + 18, class: 'svg-tier' }, t.label));
+      svg.appendChild(el('rect', { x: t.x, y: t.y, width: t.w, height: t.h, rx: 14, fill: 'none', stroke: 'var(--border)', 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }));
+      svg.appendChild(el('text', { x: t.x + 14, y: t.y + 22, class: 'svg-tier' }, t.label));
     });
 
-    // 2) 배선 (base + flow)
     part.wires.forEach(w => {
       svg.appendChild(el('path', { d: w.d, class: 'wire-base' }));
       svg.appendChild(el('path', {
@@ -858,14 +676,17 @@
       }));
     });
 
-    // 3) 노드
     part.nodes.forEach(n => {
       const g = el('g', { class: 'node-group', 'data-id': n.id, 'data-groups': n.groups });
       g.appendChild(el('rect', { class: 'node-box', x: n.x, y: n.y, width: n.w, height: n.h, stroke: n.color }));
       const cx = n.x + n.w / 2;
-      const cy = n.y + n.h / 2;
-      g.appendChild(el('text', { x: cx, y: cy - 4, 'text-anchor': 'middle', class: 'svg-title' }, n.title));
-      g.appendChild(el('text', { x: cx, y: cy + 14, 'text-anchor': 'middle', class: 'svg-sub' }, n.sub));
+      const artY = n.y + Math.min(44, n.h * 0.34);
+      g.appendChild(drawEquipmentArt(n.art, cx, artY, n.color));
+      g.appendChild(el('text', { x: cx, y: artY + 38, 'text-anchor': 'middle', class: 'svg-title' }, n.title));
+      g.appendChild(el('text', { x: cx, y: artY + 55, 'text-anchor': 'middle', class: 'svg-sub' }, n.sub));
+      if (n.spec) {
+        g.appendChild(el('text', { x: cx, y: artY + 72, 'text-anchor': 'middle', class: 'svg-spec' }, n.spec));
+      }
       g.addEventListener('click', (e) => {
         if (movedDist > 8) return;
         e.stopPropagation();
@@ -880,7 +701,6 @@
   }
 
   function applyMode(mode) {
-    currentMode = mode;
     modeBar.querySelectorAll('.mode-chip').forEach(c => c.classList.toggle('active', c.dataset.mode === mode));
     svg.querySelectorAll('.wire-flow').forEach(w => {
       w.classList.toggle('on', (w.dataset.groups || '').split(' ').includes(mode));
@@ -890,7 +710,6 @@
     });
   }
 
-  /* 팬 / 줌 */
   function applyTransform(animate = false) {
     layer.classList.toggle('animate-pan', animate);
     layer.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
@@ -900,21 +719,21 @@
     const vw = viewport.clientWidth;
     const vh = viewport.clientHeight;
     const pad = 10;
-    const s = Math.min((vw - pad * 2) / 440, (vh - pad * 2) / 880);
-    scale = Math.max(0.35, Math.min(s, 1.45));
-    tx = (vw - 440 * scale) / 2;
-    ty = Math.max(6, (vh - 880 * scale) / 2);
+    const s = Math.min((vw - pad * 2) / 1180, (vh - pad * 2) / 660);
+    scale = Math.max(0.28, Math.min(s, 1.4));
+    tx = (vw - 1180 * scale) / 2;
+    ty = Math.max(8, (vh - 660 * scale) / 2);
     applyTransform(animate);
   }
 
   window.addEventListener('resize', () => fitToScreen(false));
-  document.getElementById('zoomInBtn').onclick = () => zoomAt(1.25, viewport.clientWidth / 2, viewport.clientHeight / 2);
-  document.getElementById('zoomOutBtn').onclick = () => zoomAt(0.8, viewport.clientWidth / 2, viewport.clientHeight / 2);
+  document.getElementById('zoomInBtn').onclick = () => zoomAt(1.3, viewport.clientWidth / 2, viewport.clientHeight / 2);
+  document.getElementById('zoomOutBtn').onclick = () => zoomAt(0.77, viewport.clientWidth / 2, viewport.clientHeight / 2);
   document.getElementById('zoomResetBtn').onclick = () => fitToScreen(true);
   document.getElementById('topFitBtn').onclick = () => fitToScreen(true);
 
   function zoomAt(factor, cx, cy) {
-    const next = Math.max(0.3, Math.min(3.5, scale * factor));
+    const next = Math.max(0.25, Math.min(3.5, scale * factor));
     const ratio = next / scale;
     tx = cx - (cx - tx) * ratio;
     ty = cy - (cy - ty) * ratio;
@@ -957,7 +776,6 @@
     zoomAt(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - rect.left, e.clientY - rect.top);
   }, { passive: false });
 
-  /* 팝업 */
   const sheet = document.getElementById('sheet');
   const backdrop = document.getElementById('sheetBackdrop');
   const jumpBtn = document.getElementById('sheetJumpBtn');
