@@ -452,6 +452,102 @@
     background: var(--surface-2);
     border: 1px solid var(--border);
   }
+
+  .equip-tabs {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .equip-tab {
+    font-size: 12px;
+    padding: 8px 6px;
+    gap: 4px;
+  }
+  .equip-tab[data-equip="fault"].active {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+  }
+  .fault-panel {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+    display: none;
+    z-index: 18;
+    background: var(--bg);
+  }
+  .fault-panel.open {
+    display: block;
+  }
+  .fault-inner {
+    max-width: 580px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .fault-filter {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .fault-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  .fault-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .fault-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: #fff;
+  }
+  .fault-title {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    font-weight: 800;
+  }
+  .fault-steps {
+    margin: 0 0 10px;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .fault-steps li {
+    margin-bottom: 4px;
+  }
+  .fault-terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .fault-go-btn {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
 </style>
 </head>
 <body>
@@ -469,22 +565,24 @@
   <div class="equip-tabs" role="tablist">
     <button class="equip-tab active" data-equip="switch" type="button">⚡ 선로전환기</button>
     <button class="equip-tab" data-equip="ftgs" type="button">🛤️ FTGS Diagram</button>
+    <button class="equip-tab" data-equip="fault" type="button">🚨 장애 대처</button>
   </div>
 
-  <!-- 선로전환기 장애·흐름 필터 -->
+  <!-- 선로전환기 계통 흐름 필터 -->
   <div id="modeBarSwitch" class="mode-bar" role="tablist">
     <button class="mode-chip active" data-smode="all">🗺️ 전체 흐름</button>
-    <button class="mode-chip" data-smode="no_move">⚠️ 전환 안 됨 (제어·모터)</button>
-    <button class="mode-chip" data-smode="no_ind">⚠️ 표시 안 뜸 (M1·M2)</button>
-    <button class="mode-chip" data-smode="normal">🔄 정상 동작 흐름</button>
+    <button class="mode-chip" data-smode="ctrl">🟢 제어 (DC24V)</button>
+    <button class="mode-chip" data-smode="motor">🔴 모터 (AC110V)</button>
+    <button class="mode-chip" data-smode="ind">🔵 표시 (DC60V)</button>
   </div>
 
-  <!-- FTGS 장애·흐름 필터 -->
+  <!-- FTGS 계통 흐름 필터 -->
   <div id="modeBarFtgs" class="mode-bar" role="tablist" style="display:none">
     <button class="mode-chip active" data-fmode="all">🗺️ 전체 흐름</button>
-    <button class="mode-chip" data-fmode="occupied">⚠️ 궤도 점유 고착</button>
-    <button class="mode-chip" data-fmode="pwr">⚡ 전원 이상 (UPS)</button>
-    <button class="mode-chip" data-fmode="lzb">📡 LZB 연동 이상</button>
+    <button class="mode-chip" data-fmode="tx">🔵 송신·궤도</button>
+    <button class="mode-chip" data-fmode="rx">🔴 수신·복조·계전기</button>
+    <button class="mode-chip" data-fmode="pwr">🟡 전원 (UPS→DC)</button>
+    <button class="mode-chip" data-fmode="lzb">🟢 LZB 텔레그램</button>
   </div>
 
   <!-- 장애 점검 가이드 배너 -->
@@ -508,64 +606,64 @@
         <!-- 배선 (위 -> 아래 직관적 3열 흐름) -->
         <!-- 좌측 열: 제어전원(78) -> STEKOP 제어 -> 전환보조계전기 -> WR 코일 -> 모터 절체 -->
         <path class="wire-base" d="M 78 106 L 78 580"/>
-        <path class="wire-flow wire-ctrl" data-sgroups="all no_move normal" d="M 78 106 L 78 580"/>
+        <path class="wire-flow wire-ctrl" data-sgroups="all ctrl" d="M 78 106 L 78 580"/>
 
         <path class="wire-base" d="M 140 622 L 160 622"/>
-        <path class="wire-flow wire-ctrl" data-sgroups="all no_move normal" d="M 140 622 L 160 622"/>
+        <path class="wire-flow wire-ctrl" data-sgroups="all ctrl" d="M 140 622 L 160 622"/>
 
         <!-- 중앙 열: 모터전원 AC110V(220) -> 전류감시(CT) -> NFB/S/W/모터 M -->
         <path class="wire-base" d="M 220 106 L 220 580"/>
-        <path class="wire-flow wire-motor" data-sgroups="all no_move normal" d="M 220 106 L 220 580"/>
+        <path class="wire-flow wire-motor" data-sgroups="all motor" d="M 220 106 L 220 580"/>
 
         <!-- 전류감시 CT -> 전환보조계전기 피드백 -->
         <path class="wire-base" d="M 160 390 L 140 390"/>
-        <path class="wire-flow wire-ctrl" data-sgroups="all no_move normal" d="M 160 390 L 140 390"/>
+        <path class="wire-flow wire-ctrl" data-sgroups="all ctrl" d="M 160 390 L 140 390"/>
 
         <!-- 우측 열: 표시전원 DC24V(360) -> DC60Vx2 -> 표시계전기(M1/M2) <-> 현장 표시접점 -->
         <path class="wire-base" d="M 360 106 L 360 580"/>
-        <path class="wire-flow wire-ind" data-sgroups="all no_ind normal" d="M 360 106 L 360 580"/>
+        <path class="wire-flow wire-ind" data-sgroups="all ind" d="M 360 106 L 360 580"/>
 
         <!-- 현장 표시접점 -> STEKOP 표시 (상위 복귀) -->
         <path class="wire-base" d="M 360 580 L 360 205 L 360 172"/>
-        <path class="wire-flow wire-ind reverse" data-sgroups="all no_ind normal" d="M 360 580 L 360 205 L 360 172"/>
+        <path class="wire-flow wire-ind reverse" data-sgroups="all ind" d="M 360 580 L 360 205 L 360 172"/>
 
         <!-- WR 코일 -> 현장 표시접점 (접점 연동) -->
         <path class="wire-base" d="M 140 660 L 295 660 L 295 635"/>
-        <path class="wire-flow wire-ind" data-sgroups="all no_ind normal" d="M 140 660 L 295 660 L 295 635"/>
+        <path class="wire-flow wire-ind" data-sgroups="all ind" d="M 140 660 L 295 660 L 295 635"/>
 
         <!-- 1층 노드 -->
-        <g class="node-group" data-snode="ctrl_pwr" data-sgroups="all no_move normal">
+        <g class="node-group" data-snode="ctrl_pwr" data-sgroups="all ctrl">
           <rect class="node-box" x="26" y="48" width="114" height="60" stroke="var(--ctrl)"/>
           <text x="83" y="74" text-anchor="middle" class="svg-title">제어전원</text>
           <text x="83" y="93" text-anchor="middle" class="svg-sub" style="fill:var(--ctrl)">DC 24V</text>
         </g>
 
-        <g class="node-group" data-snode="motor_pwr" data-sgroups="all no_move normal">
+        <g class="node-group" data-snode="motor_pwr" data-sgroups="all motor">
           <rect class="node-box" x="158" y="48" width="124" height="60" stroke="var(--motor)"/>
           <text x="220" y="74" text-anchor="middle" class="svg-title">모터전원</text>
           <text x="220" y="93" text-anchor="middle" class="svg-sub" style="fill:var(--motor)">AC 110V</text>
         </g>
 
-        <g class="node-group" data-snode="ind_pwr" data-sgroups="all no_ind normal">
+        <g class="node-group" data-snode="ind_pwr" data-sgroups="all ind">
           <rect class="node-box" x="300" y="48" width="114" height="60" stroke="var(--ind)"/>
           <text x="357" y="74" text-anchor="middle" class="svg-title">표시전원</text>
           <text x="357" y="93" text-anchor="middle" class="svg-sub" style="fill:var(--ind)">DC 24V</text>
         </g>
 
-        <g class="node-group" data-snode="stekop_ctrl" data-sgroups="all no_move normal">
+        <g class="node-group" data-snode="stekop_ctrl" data-sgroups="all ctrl">
           <rect class="node-box" x="26" y="135" width="114" height="66" stroke="var(--ctrl)"/>
           <text x="83" y="163" text-anchor="middle" class="svg-title">STEKOP 제어</text>
           <text x="83" y="182" text-anchor="middle" class="svg-sub">CH1·CH2 지령</text>
         </g>
 
-        <g class="node-group" data-snode="stekop_ind" data-sgroups="all no_ind normal">
+        <g class="node-group" data-snode="stekop_ind" data-sgroups="all ind">
           <rect class="node-box" x="300" y="135" width="114" height="66" stroke="var(--ind)"/>
           <text x="357" y="163" text-anchor="middle" class="svg-title">STEKOP 표시</text>
           <text x="357" y="182" text-anchor="middle" class="svg-sub">정위·반위 표출</text>
         </g>
 
         <!-- 2층 노드 -->
-        <g class="node-group" data-snode="aux_relay" data-sgroups="all no_move normal">
+        <g class="node-group" data-snode="aux_relay" data-sgroups="all ctrl">
           <rect class="node-box" x="26" y="280" width="114" height="190" stroke="var(--ctrl)"/>
           <text x="83" y="345" text-anchor="middle" class="svg-title">전환보조</text>
           <text x="83" y="365" text-anchor="middle" class="svg-title">계전기</text>
@@ -573,20 +671,20 @@
           <text x="83" y="408" text-anchor="middle" class="svg-sub">HS1 · HB2</text>
         </g>
 
-        <g class="node-group" data-snode="ct_monitor" data-sgroups="all no_move normal">
+        <g class="node-group" data-snode="ct_monitor" data-sgroups="all motor ctrl">
           <rect class="node-box" x="158" y="340" width="124" height="100" stroke="var(--motor)"/>
           <text x="220" y="378" text-anchor="middle" class="svg-title">전류감시(CT)</text>
           <text x="220" y="400" text-anchor="middle" class="svg-sub">모터 부하전류</text>
           <text x="220" y="416" text-anchor="middle" class="svg-sub">검출·정류</text>
         </g>
 
-        <g class="node-group" data-snode="dc60_conv" data-sgroups="all no_ind normal">
+        <g class="node-group" data-snode="dc60_conv" data-sgroups="all ind">
           <rect class="node-box" x="300" y="275" width="114" height="72" stroke="var(--ind)"/>
           <text x="357" y="305" text-anchor="middle" class="svg-title">DC60V × 2</text>
           <text x="357" y="325" text-anchor="middle" class="svg-sub">표시전압 승압</text>
         </g>
 
-        <g class="node-group" data-snode="ind_relay" data-sgroups="all no_ind normal">
+        <g class="node-group" data-snode="ind_relay" data-sgroups="all ind">
           <rect class="node-box" x="300" y="375" width="114" height="100" stroke="var(--ind)"/>
           <text x="357" y="412" text-anchor="middle" class="svg-title">표시계전기</text>
           <text x="357" y="432" text-anchor="middle" class="svg-sub" style="fill:var(--ind)">M1 · M2</text>
@@ -594,14 +692,14 @@
         </g>
 
         <!-- 3층 노드 (현장) -->
-        <g class="node-group" data-snode="wr_coil" data-sgroups="all no_move no_ind normal">
+        <g class="node-group" data-snode="wr_coil" data-sgroups="all ctrl motor ind">
           <rect class="node-box" x="26" y="580" width="114" height="115" stroke="var(--ctrl)"/>
           <text x="83" y="618" text-anchor="middle" class="svg-title">WR 전자석</text>
           <text x="83" y="640" text-anchor="middle" class="svg-sub">코일 여자 후</text>
           <text x="83" y="658" text-anchor="middle" class="svg-sub">모터·표시 절체</text>
         </g>
 
-        <g class="node-group" data-snode="motor_unit" data-sgroups="all no_move normal">
+        <g class="node-group" data-snode="motor_unit" data-sgroups="all motor">
           <rect class="node-box" x="158" y="580" width="124" height="145" stroke="var(--motor)"/>
           <text x="220" y="612" text-anchor="middle" class="svg-title">모터 M</text>
           <text x="220" y="632" text-anchor="middle" class="svg-sub">N.F.B · S/W</text>
@@ -609,14 +707,14 @@
           <text x="220" y="685" text-anchor="middle" class="svg-title" style="font-size:17px">M</text>
         </g>
 
-        <g class="node-group" data-snode="field_ind" data-sgroups="all no_ind normal">
+        <g class="node-group" data-snode="field_ind" data-sgroups="all ind">
           <rect class="node-box" x="300" y="580" width="114" height="115" stroke="var(--ind)"/>
           <text x="357" y="618" text-anchor="middle" class="svg-title">표시 접점</text>
           <text x="357" y="640" text-anchor="middle" class="svg-sub">WR · N · R</text>
           <text x="357" y="658" text-anchor="middle" class="svg-sub">NC · RC 쇄정</text>
         </g>
 
-        <g class="node-group" data-snode="circuit_ctrl" data-sgroups="all no_move no_ind normal">
+        <g class="node-group" data-snode="circuit_ctrl" data-sgroups="all ctrl motor ind">
           <rect class="node-box" x="26" y="745" width="388" height="78" stroke="var(--ctrl)"/>
           <text x="220" y="777" text-anchor="middle" class="svg-title">📋 회로제어기 접점구성표 (터치해 확인)</text>
           <text x="220" y="799" text-anchor="middle" class="svg-sub">RIGHT(+) · 전환중 · LEFT(-) 상태별 RC·N·R·NC 접점</text>
@@ -638,15 +736,15 @@
         <!-- 배선 -->
         <!-- 송신 상승 흐름: 송신 PCB -> 증폭&필터 -> 송신 C/B -> S-bond(송신) -> Track -->
         <path class="wire-base" d="M 105 460 L 105 98"/>
-        <path class="wire-flow wire-tx reverse" data-fgroups="all occupied" d="M 105 460 L 105 98"/>
+        <path class="wire-flow wire-tx reverse" data-fgroups="all tx" d="M 105 460 L 105 98"/>
 
         <!-- Track 가로 전달: 송신 S-bond -> 수신 S-bond -->
         <path class="wire-base" d="M 155 75 L 285 75"/>
-        <path class="wire-flow wire-tx" data-fgroups="all occupied" d="M 155 75 L 285 75"/>
+        <path class="wire-flow wire-tx" data-fgroups="all tx rx" d="M 155 75 L 285 75"/>
 
         <!-- 수신 하강 흐름: 수신 S-bond -> 수신 C/B -> 수신1 -> 복조 -> 수신2 -> 계전기 -> 연동장치 -->
         <path class="wire-base" d="M 335 98 L 335 615 L 335 740"/>
-        <path class="wire-flow wire-rx" data-fgroups="all occupied" d="M 335 98 L 335 615 L 335 740"/>
+        <path class="wire-flow wire-rx" data-fgroups="all rx" d="M 335 98 L 335 615 L 335 740"/>
 
         <!-- 전원 흐름: UPS(105,740) -> Power supply(105,610) -> 송신/수신/복조/계전기 -->
         <path class="wire-base" d="M 105 740 L 105 645"/>
@@ -663,33 +761,33 @@
         <path class="wire-flow wire-lzb" data-fgroups="all lzb" d="M 265 310 L 215 310 L 215 520"/>
 
         <!-- 1층: 현장 Track & S-bond & C/B -->
-        <g class="node-group" data-fnode="track_sbond" data-fgroups="all occupied">
+        <g class="node-group" data-fnode="track_sbond" data-fgroups="all tx rx">
           <rect class="node-box" x="28" y="48" width="384" height="52" stroke="var(--tx)"/>
           <text x="220" y="72" text-anchor="middle" class="svg-title">Track (궤도 레일) · S-bond (송신 ↔ 수신)</text>
           <text x="220" y="90" text-anchor="middle" class="svg-sub">가청주파수 궤도 신호 전송 구간</text>
         </g>
 
-        <g class="node-group" data-fnode="cb_tx" data-fgroups="all occupied">
+        <g class="node-group" data-fnode="cb_tx" data-fgroups="all tx">
           <rect class="node-box" x="28" y="130" width="165" height="68" stroke="var(--tx)"/>
           <text x="110" y="159" text-anchor="middle" class="svg-title">송신 C/B</text>
           <text x="110" y="179" text-anchor="middle" class="svg-sub">레벨 조정 · 튜닝</text>
         </g>
 
-        <g class="node-group" data-fnode="cb_rx" data-fgroups="all occupied">
+        <g class="node-group" data-fnode="cb_rx" data-fgroups="all rx">
           <rect class="node-box" x="247" y="130" width="165" height="68" stroke="var(--rx)"/>
           <text x="329" y="159" text-anchor="middle" class="svg-title">수신 C/B</text>
           <text x="329" y="179" text-anchor="middle" class="svg-sub">수신 정합 · 튜닝</text>
         </g>
 
         <!-- 2층 좌측: 송신 경로 -->
-        <g class="node-group" data-fnode="a_pcb" data-fgroups="all occupied">
+        <g class="node-group" data-fnode="a_pcb" data-fgroups="all tx">
           <rect class="node-box" x="28" y="275" width="165" height="96" stroke="var(--tx)"/>
           <text x="110" y="310" text-anchor="middle" class="svg-title">증폭&amp;필터 PCB</text>
           <text x="110" y="330" text-anchor="middle" class="svg-sub">(A PCB · Amp/Filter)</text>
           <text x="110" y="348" text-anchor="middle" class="svg-sub">신호 증폭 · 노이즈 제거</text>
         </g>
 
-        <g class="node-group" data-fnode="tr_pcb" data-fgroups="all occupied lzb">
+        <g class="node-group" data-fnode="tr_pcb" data-fgroups="all tx lzb">
           <rect class="node-box" x="28" y="405" width="165" height="90" stroke="var(--tx)"/>
           <text x="110" y="442" text-anchor="middle" class="svg-title">송신 PCB</text>
           <text x="110" y="462" text-anchor="middle" class="svg-sub">(Tr. PCB · Transmitter)</text>
@@ -710,26 +808,26 @@
         </g>
 
         <!-- 2층 우측: 수신 -> 복조 -> 수신2 -> 계전기 직선 하강 -->
-        <g class="node-group" data-fnode="r1_pcb" data-fgroups="all occupied lzb">
+        <g class="node-group" data-fnode="r1_pcb" data-fgroups="all rx lzb">
           <rect class="node-box" x="272" y="275" width="140" height="82" stroke="var(--rx)"/>
           <text x="342" y="306" text-anchor="middle" class="svg-title">수신1_PCB</text>
           <text x="342" y="326" text-anchor="middle" class="svg-sub">(R1 · 1.1 / 1.11)</text>
           <text x="342" y="343" text-anchor="middle" class="svg-sub">응답 레벨 조정</text>
         </g>
 
-        <g class="node-group" data-fnode="dem_pcb" data-fgroups="all occupied">
+        <g class="node-group" data-fnode="dem_pcb" data-fgroups="all rx">
           <rect class="node-box" x="272" y="375" width="140" height="74" stroke="var(--rx)"/>
           <text x="342" y="405" text-anchor="middle" class="svg-title">복조 PCB</text>
           <text x="342" y="425" text-anchor="middle" class="svg-sub">(DEM · 1 / 1.1 복조)</text>
         </g>
 
-        <g class="node-group" data-fnode="r2_pcb" data-fgroups="all occupied">
+        <g class="node-group" data-fnode="r2_pcb" data-fgroups="all rx">
           <rect class="node-box" x="272" y="467" width="140" height="74" stroke="var(--rx)"/>
           <text x="342" y="497" text-anchor="middle" class="svg-title">수신2_PCB</text>
           <text x="342" y="517" text-anchor="middle" class="svg-sub">(R2 · 2.1 / 2.11)</text>
         </g>
 
-        <g class="node-group" data-fnode="rel_pcb" data-fgroups="all occupied">
+        <g class="node-group" data-fnode="rel_pcb" data-fgroups="all rx">
           <rect class="node-box" x="272" y="559" width="140" height="96" stroke="var(--rx)"/>
           <text x="342" y="592" text-anchor="middle" class="svg-title">계전기_PCB</text>
           <text x="342" y="612" text-anchor="middle" class="svg-sub" style="fill:var(--rx)">GF_1 · GF_2</text>
@@ -749,13 +847,115 @@
           <text x="224" y="793" text-anchor="middle" class="svg-sub">열차제어</text>
         </g>
 
-        <g class="node-group" data-fnode="interlocking" data-fgroups="all occupied">
+        <g class="node-group" data-fnode="interlocking" data-fgroups="all rx">
           <rect class="node-box" x="272" y="735" width="140" height="86" stroke="var(--rx)"/>
           <text x="342" y="772" text-anchor="middle" class="svg-title">연동장치 출력</text>
           <text x="342" y="793" text-anchor="middle" class="svg-sub">궤도 점유/비점유</text>
         </g>
       </svg>
 
+    </div>
+
+    <!-- 🚨 장애 대처 전용 화면 -->
+    <div id="faultPanel" class="fault-panel">
+      <div class="fault-inner">
+        <div class="fault-filter">
+          <button class="mode-chip active" data-ffilter="all" type="button">전체 장애 (5)</button>
+          <button class="mode-chip" data-ffilter="switch" type="button">⚡ 선로전환기 (2)</button>
+          <button class="mode-chip" data-ffilter="ftgs" type="button">🛤️ FTGS (3)</button>
+        </div>
+
+        <article class="fault-card" data-fequip="switch">
+          <div class="fault-head">
+            <span class="fault-badge" style="background:var(--motor)">선로전환기</span>
+          </div>
+          <h3 class="fault-title">⚠️ 전환 안 됨 (모터 미동작 · 제어 불량)</h3>
+          <ol class="fault-steps">
+            <li><strong>제어전원(DC24V)</strong> 및 STEKOP 제어(CH1·CH2) 지령 출력 확인</li>
+            <li><strong>전환보조계전기(R/L)</strong> 동작 및 현장 <strong>WR 코일</strong> 여자 확인</li>
+            <li><strong>모터전원(AC110V)</strong> 공급과 현장 <strong>N.F.B 트립 · 수동핸들 S/W 개방</strong> 여부 확인</li>
+          </ol>
+          <div class="fault-terms">
+            <span class="term-pill">DC24V(X2-10/7)</span>
+            <span class="term-pill">AC110V(X3-1/8)</span>
+            <span class="term-pill">N.F.B · S/W</span>
+            <span class="term-pill">CT 전류감시</span>
+          </div>
+          <button class="fault-go-btn" data-jump-equip="switch" data-jump-mode="motor" data-jump-msg="⚠️ 전환 안 됨 점검: 제어(DC24V) → WR → 모터(AC110V·NFB·S/W) 경로를 확인하세요." type="button">🔍 도면에서 해당 경로 보기 →</button>
+        </article>
+
+        <article class="fault-card" data-fequip="switch">
+          <div class="fault-head">
+            <span class="fault-badge" style="background:var(--ind)">선로전환기</span>
+          </div>
+          <h3 class="fault-title">⚠️ 표시 안 뜸 (M1 · M2 계전기 낙하)</h3>
+          <ol class="fault-steps">
+            <li><strong>표시전원(DC24V → DC60V×2)</strong> 출력 및 보호저항 이상 유무 확인</li>
+            <li>현장 쇄정 완료 후 <strong>WR(N3/R3/N4/R4) · 회로제어기(N·R·NC·RC)</strong> 접점 도통 확인</li>
+            <li><strong>표시계전기(M1·M2)</strong> 여자 및 <strong>STEKOP 표시</strong> CH1·CH2 입력 확인</li>
+          </ol>
+          <div class="fault-terms">
+            <span class="term-pill">DC60V×2(X1-2/1)</span>
+            <span class="term-pill">X4-10·12·11·9</span>
+            <span class="term-pill">4/B · 3/6</span>
+          </div>
+          <button class="fault-go-btn" data-jump-equip="switch" data-jump-mode="ind" data-jump-msg="⚠️ 표시 안 뜸 점검: DC60V×2 → 현장 쇄정접점(WR·N·R·NC·RC) → M1·M2 경로를 확인하세요." type="button">🔍 도면에서 해당 경로 보기 →</button>
+        </article>
+
+        <article class="fault-card" data-fequip="ftgs">
+          <div class="fault-head">
+            <span class="fault-badge" style="background:var(--rx)">FTGS</span>
+          </div>
+          <h3 class="fault-title">⚠️ 궤도 점유 고착 (비점유 전환 안 됨)</h3>
+          <ol class="fault-steps">
+            <li>기계실 <strong>송신 PCB → 증폭&amp;필터(A PCB)</strong> 출력 및 송신 <strong>C/B</strong> 레벨 확인</li>
+            <li>현장 <strong>S-bond</strong> 및 레일 단선/단락(임피던스 변화) 여부 확인</li>
+            <li><strong>수신 C/B → 수신1 → 복조(DEM) → 수신2 → 계전기(GF_1/GF_2)</strong> 순으로 신호 단절 지점 추적</li>
+          </ol>
+          <div class="fault-terms">
+            <span class="term-pill">Tr./A-PCB</span>
+            <span class="term-pill">S-bond · C/B</span>
+            <span class="term-pill">R1 · DEM · R2</span>
+            <span class="term-pill">GF_1 · GF_2</span>
+          </div>
+          <button class="fault-go-btn" data-jump-equip="ftgs" data-jump-mode="rx" data-jump-msg="⚠️ 궤도 점유 고착 점검: 수신 C/B → R1 → DEM → R2 → 계전기(GF_1/GF_2) 순서로 추적하세요." type="button">🔍 도면에서 수신 경로 보기 →</button>
+        </article>
+
+        <article class="fault-card" data-fequip="ftgs">
+          <div class="fault-head">
+            <span class="fault-badge" style="background:var(--pwr)">FTGS</span>
+          </div>
+          <h3 class="fault-title">⚡ 전원 이상 (UPS / 보드 전원 꺼짐)</h3>
+          <ol class="fault-steps">
+            <li>연동전원(<strong>UPS</strong>)에서 전원공급장치로 들어오는 <strong>AC 230V</strong> 입력 확인</li>
+            <li><strong>Power supply</strong> 출력(<strong>DC 12V, DC 5V</strong>) 정상 전압 측정</li>
+            <li>송신·수신·복조·계전기 PCB 전원 LED 점등 상태 확인</li>
+          </ol>
+          <div class="fault-terms">
+            <span class="term-pill">UPS AC230V</span>
+            <span class="term-pill">DC 12V · 5V</span>
+          </div>
+          <button class="fault-go-btn" data-jump-equip="ftgs" data-jump-mode="pwr" data-jump-msg="⚡ FTGS 전원 이상 점검: UPS(AC230V) → 전원공급장치(12V·5V) → 각 PCB 분배 경로를 확인하세요." type="button">🔍 도면에서 전원 경로 보기 →</button>
+        </article>
+
+        <article class="fault-card" data-fequip="ftgs">
+          <div class="fault-head">
+            <span class="fault-badge" style="background:var(--lzb)">FTGS</span>
+          </div>
+          <h3 class="fault-title">📡 LZB 연동 이상 (텔레그램 불량)</h3>
+          <ol class="fault-steps">
+            <li><strong>수신1_PCB(R1)</strong>에서 <strong>"Track occupied"</strong> 점유 표시 출력 확인</li>
+            <li><strong>텔레그램전환 PCB(TC PCB)</strong> 절체 상태 확인</li>
+            <li><strong>from/to LZB</strong> 케이블 및 <strong>송신 PCB(Tr. PCB)</strong> 연동 신호 확인</li>
+          </ol>
+          <div class="fault-terms">
+            <span class="term-pill">TC PCB</span>
+            <span class="term-pill">from/to LZB</span>
+            <span class="term-pill">R1 Track occupied</span>
+          </div>
+          <button class="fault-go-btn" data-jump-equip="ftgs" data-jump-mode="lzb" data-jump-msg="📡 LZB 연동 이상 점검: LZB ↔ TC PCB ↔ 송신 PCB / 수신1 점유표시 경로를 확인하세요." type="button">🔍 도면에서 LZB 경로 보기 →</button>
+        </article>
+      </div>
     </div>
 
     <div id="legendBox" class="legend">
@@ -801,19 +1001,8 @@
 
 <script>
 (() => {
-  const SWITCH_TRIAGE = {
-    all: '',
-    no_move: '<strong>⚠️ 전환 안 됨 점검 순서:</strong> ① 제어전원(DC24V) & STEKOP 출력 확인 → ② 전환보조계전기(R/L) 및 현장 WR 코일 여자 확인 → ③ 모터전원(AC110V)과 현장 N.F.B·S/W 차단 여부 확인',
-    no_ind: '<strong>⚠️ 표시 안 뜸 점검 순서:</strong> ① 표시전원(DC24V → DC60V×2) 출력 확인 → ② 현장 쇄정 후 표시접점(WR·N·R·NC·RC) 도통 확인 → ③ M1/M2 표시계전기 및 STEKOP 표시 확인',
-    normal: '<strong>🔄 정상 동작:</strong> 제어명령(녹색)으로 WR 여자 후 모터(빨강)가 전환을 마치고, 쇄정 완료 시 표시회로(파랑)가 M1/M2를 여자시킵니다.'
-  };
-
-  const FTGS_TRIAGE = {
-    all: '',
-    occupied: '<strong>⚠️ 궤도 점유 고착 점검 순서:</strong> ① 송신 PCB → 증폭&필터 → 송신 C/B 출력 확인 → ② 현장 S-bond·레일 단선/단락 확인 → ③ 수신 C/B → 수신1 → 복조 → 수신2 → 계전기(GF_1/GF_2) 순서로 신호 추적',
-    pwr: '<strong>⚡ 전원 이상 점검 순서:</strong> ① UPS 입력(AC230V) 확인 → ② 전원공급장치 출력(DC12V, DC5V) 전압 측정 → ③ 각 PCB 전원 LED 점등 여부 확인',
-    lzb: '<strong>📡 LZB 연동 이상 점검 순서:</strong> ① 수신1_PCB의 궤도점유 신호 출력 확인 → ② 텔레그램전환 PCB(TC PCB) 절체 확인 → ③ from/to LZB 케이블 및 송신 PCB 연동 확인'
-  };
+  const SWITCH_TRIAGE = { all: '', ctrl: '', motor: '', ind: '' };
+  const FTGS_TRIAGE = { all: '', tx: '', rx: '', pwr: '', lzb: '' };
 
   const SWITCH_NODES = {
     ctrl_pwr: { tag: '제어전원 · DC24V', color: 'var(--ctrl)', title: '제어전원 DC 24V', desc: '전환보조계전기와 현장 WR 전자석 코일에 공급되는 제어 전원입니다. 전환 불능 시 가장 먼저 +24V/- 전압을 확인하세요.', terms: ['+ : X2-10', '- : X2-7', 'STEKOP +24V'], basis: '저전압 DC 24V로 제어 회로를 절연 분리해 감전 및 접점 아크를 방지합니다.' },
@@ -969,10 +1158,28 @@
   document.querySelectorAll('[data-smode]').forEach(c => c.addEventListener('click', () => setSwitchMode(c.dataset.smode)));
   document.querySelectorAll('[data-fmode]').forEach(c => c.addEventListener('click', () => setFtgsMode(c.dataset.fmode)));
 
-  function switchEquip(equip) {
+  const faultPanel = document.getElementById('faultPanel');
+  const zoomControls = document.querySelector('.zoom-controls');
+
+  function switchEquip(equip, customMsg = '') {
     currentEquip = equip;
     document.querySelectorAll('.equip-tab').forEach(t => t.classList.toggle('active', t.dataset.equip === equip));
     closeSheet();
+    if (equip === 'fault') {
+      faultPanel.classList.add('open');
+      diagSwitch.classList.add('hidden');
+      diagFtgs.classList.add('hidden');
+      modeBarSwitch.style.display = 'none';
+      modeBarFtgs.style.display = 'none';
+      legendBox.style.display = 'none';
+      zoomControls.style.display = 'none';
+      updateTriage('');
+      headerTitle.textContent = '🚨 장애 발생 시 점검 가이드';
+      return;
+    }
+    faultPanel.classList.remove('open');
+    legendBox.style.display = 'flex';
+    zoomControls.style.display = 'flex';
     if (equip === 'switch') {
       diagSwitch.classList.remove('hidden');
       diagFtgs.classList.add('hidden');
@@ -997,7 +1204,31 @@
         <div class="leg-item"><span class="leg-dot" style="background:var(--lzb)"></span>LZB</div>`;
       setFtgsMode('all');
     }
+    if (customMsg) updateTriage(customMsg);
   }
+
+  // 장애 필터 & 도면 경로 점프
+  document.querySelectorAll('[data-ffilter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-ffilter]').forEach(b => b.classList.toggle('active', b === btn));
+      const f = btn.dataset.ffilter;
+      document.querySelectorAll('.fault-card').forEach(card => {
+        card.style.display = (f === 'all' || card.dataset.fequip === f) ? 'block' : 'none';
+      });
+    });
+  });
+
+  document.querySelectorAll('.fault-go-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const eq = btn.dataset.jumpEquip;
+      const mode = btn.dataset.jumpMode;
+      const msg = btn.dataset.jumpMsg || '';
+      switchEquip(eq, msg);
+      if (eq === 'switch') setSwitchMode(mode);
+      else setFtgsMode(mode);
+      if (msg) updateTriage(msg);
+    });
+  });
 
   document.querySelectorAll('.equip-tab').forEach(t => t.addEventListener('click', () => switchEquip(t.dataset.equip)));
 
