@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="선로전환기 계통도">
 <meta name="theme-color" content="#0f172a">
 <link rel="manifest" href="manifest.json">
-<title>선로전환기 계통도 · 전원흐름도</title>
+<title>철도신호 계통도 · 선로전환기 & FTGS Diagram</title>
 <style>
   :root {
     --bg: #f3f5f8;
@@ -547,6 +547,58 @@
     margin-top: 8px;
     min-height: 16px;
   }
+
+  :root {
+    --tx: #2563eb;
+    --rx: #dc2626;
+    --pwr: #d97706;
+    --lzb: #059669;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --tx: #60a5fa;
+      --rx: #f87171;
+      --pwr: #fbbf24;
+      --lzb: #34d399;
+    }
+  }
+  .equip-tabs {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+  .equip-tab {
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .equip-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+  }
+  .wire-tx { stroke: var(--tx); }
+  .wire-rx { stroke: var(--rx); }
+  .wire-pwr { stroke: var(--pwr); }
+  .wire-lzb { stroke: var(--lzb); }
+  svg.hidden { display: none !important; }
+
 </style>
 </head>
 <body>
@@ -554,7 +606,7 @@
   <header class="topbar">
     <div class="title-wrap">
       <div class="title-row">
-        <h1>⚡ 선로전환기 전원·제어 계통도</h1>
+        <h1 id="headerTitle">⚡ 선로전환기 전원·제어 계통도</h1>
         <span class="badge-ro">읽기 전용</span>
       </div>
       <div class="subtitle">핀치/드래그로 확대·이동 · 설비를 누르면 근거 팝업</div>
@@ -564,13 +616,26 @@
     </div>
   </header>
 
-  <div class="mode-bar" role="tablist">
+  <div class="equip-tabs" role="tablist" aria-label="설비 선택">
+    <button class="equip-tab active" data-equip="switch" type="button">⚡ 선로전환기</button>
+    <button class="equip-tab" data-equip="ftgs" type="button">🛤️ FTGS Diagram</button>
+  </div>
+
+  <div id="modeBarSwitch" class="mode-bar" role="tablist">
     <button class="mode-chip active" data-mode="all">🗺️ 전체 도면</button>
     <button class="mode-chip" data-mode="ctrl">🟢 제어계통 (DC24V)</button>
     <button class="mode-chip" data-mode="moving">🔴 모터동력 (AC110V)</button>
     <button class="mode-chip" data-mode="ind">🔵 표시계통 (DC60V)</button>
     <button class="mode-chip" data-mode="right">➡️ RIGHT(+) 정위</button>
     <button class="mode-chip" data-mode="left">⬅️ LEFT(-) 반위</button>
+  </div>
+
+  <div id="modeBarFtgs" class="mode-bar" role="tablist" style="display:none">
+    <button class="mode-chip active" data-fmode="all">🗺️ 전체 도면</button>
+    <button class="mode-chip" data-fmode="tx">🔵 송신·궤도 경로</button>
+    <button class="mode-chip" data-fmode="rx">🔴 수신·복조·계전기</button>
+    <button class="mode-chip" data-fmode="pwr">🟡 전원 (UPS→DC)</button>
+    <button class="mode-chip" data-fmode="lzb">🟢 LZB 텔레그램</button>
   </div>
 
   <div id="viewport" class="viewport">
@@ -826,9 +891,211 @@
           <text x="997" y="735" text-anchor="middle" class="svg-sub" font-size="10.5">M1 / M2 표시계전기 여자 (4/B · 3/6)</text>
         </g>
       </svg>
+
+      <svg id="diagramFtgs" class="hidden" viewBox="0 0 1200 840" xmlns="http://www.w3.org/2000/svg" style="width:1200px;height:840px;display:block;user-select:none">
+        <!-- 구역 경계: 현장(Outdoor) vs 기계실(Indoor) -->
+        <rect x="30" y="20" width="1140" height="225" rx="12" fill="none" stroke="var(--border)" stroke-width="1.6" stroke-dasharray="6 5"/>
+        <text x="48" y="42" class="svg-label" font-size="13">현장 (Outdoor equipment)</text>
+
+        <line x1="30" y1="265" x2="1170" y2="265" stroke="var(--ink-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="48" y="259" class="svg-sub" font-size="11">Cables (현장 ↔ 기계실 연결 케이블)</text>
+
+        <rect x="30" y="280" width="1140" height="445" rx="12" fill="none" stroke="var(--border)" stroke-width="1.6" stroke-dasharray="6 5"/>
+        <text x="48" y="302" class="svg-label" font-size="13">기계실 (Indoor equipment)</text>
+
+        <!-- 상단 레일(Track) & S-bond -->
+        <g class="node-group" data-fnode="track_sbond">
+          <rect x="90" y="58" width="1020" height="30" rx="4" fill="#cbd5e1" fill-opacity="0.45" stroke="var(--node-stroke)" stroke-width="1.8"/>
+          <text x="112" y="78" class="svg-label" font-size="12">Track (궤도 레일)</text>
+          <!-- S-bond 1 (송신) -->
+          <rect x="290" y="54" width="90" height="38" rx="4" fill="var(--surface)" stroke="var(--tx)" stroke-width="2"/>
+          <path d="M 300 84 L 325 84 L 325 62 L 350 62 L 350 84 L 370 84" fill="none" stroke="var(--tx)" stroke-width="2.2"/>
+          <text x="335" y="48" text-anchor="middle" class="svg-sub" font-size="11" style="fill:var(--tx)">S-bond (송신)</text>
+          <!-- S-bond 2 (수신) -->
+          <rect x="785" y="54" width="90" height="38" rx="4" fill="var(--surface)" stroke="var(--rx)" stroke-width="2"/>
+          <path d="M 795 62 L 820 62 L 820 84 L 845 84 L 845 62 L 865 62" fill="none" stroke="var(--rx)" stroke-width="2.2"/>
+          <text x="830" y="48" text-anchor="middle" class="svg-sub" font-size="11" style="fill:var(--rx)">S-bond (수신)</text>
+        </g>
+
+        <!-- ==================== 배선 (BASE + FLOW) ==================== -->
+        <!-- 송신 경로: 송신 PCB -> 증폭&필터 PCB -> 송신 C/B -> S-bond(송신) -> Track -->
+        <path class="wire-base" d="M 335 555 L 335 190 L 335 92"/>
+        <path class="wire-flow wire-tx" data-fgroups="all tx" d="M 335 555 L 335 190 L 335 92"/>
+
+        <!-- 궤도(Track) 신호 전달: S-bond(송신) -> S-bond(수신) -->
+        <path class="wire-base" d="M 380 73 L 785 73"/>
+        <path class="wire-flow wire-tx" data-fgroups="all tx rx" d="M 380 73 L 785 73"/>
+
+        <!-- 수신 경로: S-bond(수신) -> 수신 C/B -> 수신1_PCB -> 복조 PCB / 수신2_PCB -> 계전기_PCB -> 연동장치 -->
+        <path class="wire-base" d="M 830 92 L 830 250 L 580 250 L 580 315"/>
+        <path class="wire-flow wire-rx" data-fgroups="all rx" d="M 830 92 L 830 250 L 580 250 L 580 315"/>
+
+        <!-- 수신1 -> 수신2 / 복조1 / 복조1.1 -->
+        <path class="wire-base" d="M 655 470 L 735 470 L 735 375 L 775 375"/>
+        <path class="wire-flow wire-rx" data-fgroups="all rx" d="M 655 470 L 735 470 L 735 375 L 775 375"/>
+
+        <path class="wire-base" d="M 655 470 L 775 470"/>
+        <path class="wire-flow wire-rx" data-fgroups="all rx" d="M 655 470 L 775 470"/>
+
+        <path class="wire-base" d="M 655 565 L 775 565"/>
+        <path class="wire-flow wire-rx" data-fgroups="all rx" d="M 655 565 L 775 565"/>
+
+        <path class="wire-base" d="M 655 565 L 735 565 L 735 660 L 775 660"/>
+        <path class="wire-flow wire-rx" data-fgroups="all rx" d="M 655 565 L 735 565 L 735 660 L 775 660"/>
+
+        <!-- 복조 -> 수신2 -->
+        <path class="wire-base" d="M 850 405 L 850 435"/>
+        <path class="wire-flow wire-rx" data-fgroups="all rx" d="M 850 405 L 850 435"/>
+        <path class="wire-base" d="M 850 630 L 850 600"/>
+        <path class="wire-flow wire-rx" data-fgroups="all rx" d="M 850 630 L 850 600"/>
+
+        <!-- 수신2 -> 계전기 PCB (GF_1, GF_2) -> to interlocking logic -->
+        <path class="wire-base" d="M 925 470 L 1140 470 L 1140 745"/>
+        <path class="wire-flow wire-rx" data-fgroups="all rx" d="M 925 470 L 1140 470 L 1140 745"/>
+
+        <path class="wire-base" d="M 925 565 L 1120 565 L 1120 745"/>
+        <path class="wire-flow wire-rx" data-fgroups="all rx" d="M 925 565 L 1120 565 L 1120 745"/>
+
+        <!-- 전원 경로: UPS -> Power supply -> 각 PCB (파란/노란) -->
+        <path class="wire-base" d="M 465 745 L 465 690"/>
+        <path class="wire-flow wire-pwr" data-fgroups="all pwr" d="M 465 745 L 465 690"/>
+
+        <path class="wire-base" d="M 465 620 L 465 518 L 335 518"/>
+        <path class="wire-flow wire-pwr" data-fgroups="all pwr" d="M 465 620 L 465 518 L 335 518"/>
+
+        <path class="wire-base" d="M 465 518 L 515 518"/>
+        <path class="wire-flow wire-pwr" data-fgroups="all pwr" d="M 465 518 L 515 518"/>
+
+        <path class="wire-base" d="M 465 518 L 775 518"/>
+        <path class="wire-flow wire-pwr" data-fgroups="all pwr" d="M 465 518 L 775 518"/>
+
+        <!-- LZB 경로: from/to LZB <-> 텔레그램전환 PCB <-> 송신 PCB / 수신1 점유표시 -->
+        <path class="wire-base" d="M 135 505 L 135 450 L 75 450"/>
+        <path class="wire-flow wire-lzb" data-fgroups="all lzb" d="M 135 505 L 135 450 L 75 450"/>
+
+        <path class="wire-base" d="M 205 555 L 255 555"/>
+        <path class="wire-flow wire-lzb" data-fgroups="all lzb" d="M 205 555 L 255 555"/>
+
+        <path class="wire-base" d="M 515 500 L 490 500 L 490 612 L 135 612 L 135 595"/>
+        <path class="wire-flow wire-lzb" data-fgroups="all lzb" d="M 515 500 L 490 500 L 490 612 L 135 612 L 135 595"/>
+
+        <!-- ==================== 설비 노드 ==================== -->
+        <!-- 1. 현장 C/B (송신측) -->
+        <g class="node-group" data-fnode="cb_tx">
+          <rect class="node-box" x="235" y="135" width="200" height="72" style="stroke:var(--tx)"/>
+          <text x="335" y="158" text-anchor="middle" class="svg-label" font-size="12.5">C/B (송신측 정합박스)</text>
+          <text x="335" y="177" text-anchor="middle" class="svg-sub" font-size="10.5">Level setting, tuning</text>
+          <text x="335" y="193" text-anchor="middle" class="svg-sub" font-size="10.5">and changeover</text>
+        </g>
+
+        <!-- 2. 현장 C/B (수신측) -->
+        <g class="node-group" data-fnode="cb_rx">
+          <rect class="node-box" x="730" y="135" width="200" height="72" style="stroke:var(--rx)"/>
+          <text x="830" y="158" text-anchor="middle" class="svg-label" font-size="12.5">C/B (수신측 정합박스)</text>
+          <text x="830" y="177" text-anchor="middle" class="svg-sub" font-size="10.5">Level setting, tuning</text>
+          <text x="830" y="193" text-anchor="middle" class="svg-sub" font-size="10.5">and changeover</text>
+        </g>
+
+        <!-- 3. 증폭&필터 PCB (A PCB) -->
+        <g class="node-group" data-fnode="a_pcb">
+          <rect class="node-box" x="245" y="315" width="180" height="175" style="stroke:var(--tx)"/>
+          <text x="335" y="338" text-anchor="middle" class="svg-label" font-size="12">증폭&amp;필터 PCB (A PCB)</text>
+          <rect x="268" y="352" width="134" height="48" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="335" y="381" text-anchor="middle" class="svg-label" font-size="12">Filter (필터)</text>
+          <rect x="268" y="420" width="134" height="48" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="335" y="449" text-anchor="middle" class="svg-label" font-size="12">Amplifier (증폭기)</text>
+        </g>
+
+        <!-- 4. 송신 PCB (Tr. PCB) -->
+        <g class="node-group" data-fnode="tr_pcb">
+          <rect class="node-box" x="245" y="510" width="180" height="90" style="stroke:var(--tx)"/>
+          <text x="335" y="535" text-anchor="middle" class="svg-label" font-size="12">송신 PCB (Tr. PCB)</text>
+          <rect x="268" y="548" width="134" height="38" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="335" y="572" text-anchor="middle" class="svg-label" font-size="12">Transmitter</text>
+        </g>
+
+        <!-- 5. 텔레그램전환 PCB (TC PCB) -->
+        <g class="node-group" data-fnode="tc_pcb">
+          <rect class="node-box" x="55" y="505" width="155" height="95" style="stroke:var(--lzb)"/>
+          <text x="132" y="527" text-anchor="middle" class="svg-label" font-size="11.5">텔레그램전환 PCB</text>
+          <text x="132" y="544" text-anchor="middle" class="svg-sub" font-size="10">(TC PCB)</text>
+          <text x="132" y="566" text-anchor="middle" class="svg-sub" font-size="10">Changeover to LZB</text>
+          <text x="132" y="582" text-anchor="middle" class="svg-sub" font-size="10">telegram</text>
+          <text x="95" y="440" text-anchor="middle" class="svg-sub" font-size="10" style="fill:var(--lzb)">from/to LZB</text>
+          <text x="132" y="638" text-anchor="middle" class="svg-term">"Track occupied" indication</text>
+          <text x="132" y="652" text-anchor="middle" class="svg-term">from 수신1_PCB (R1 PCB)</text>
+        </g>
+
+        <!-- 6. 전원공급장치 (Power supply) -->
+        <g class="node-group" data-fnode="pwr_supply">
+          <rect class="node-box" x="375" y="620" width="180" height="72" style="stroke:var(--pwr)"/>
+          <text x="465" y="644" text-anchor="middle" class="svg-label" font-size="12">Power supply</text>
+          <text x="465" y="663" text-anchor="middle" class="svg-sub" font-size="11" style="fill:var(--pwr)">230 VAC / 12 VDC, 5 VDC</text>
+          <text x="465" y="681" text-anchor="middle" class="svg-term">← UPS (연동전원)</text>
+          <text x="465" y="762" text-anchor="middle" class="svg-sub" font-size="11">from interlocking power supply (UPS)</text>
+        </g>
+
+        <!-- 7. 수신1_PCB (R1 PCB) -->
+        <g class="node-group" data-fnode="r1_pcb">
+          <rect class="node-box" x="505" y="315" width="160" height="295" style="stroke:var(--rx)"/>
+          <text x="585" y="338" text-anchor="middle" class="svg-label" font-size="12">수신1_PCB (R1 PCB)</text>
+          <rect x="520" y="352" width="130" height="58" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="585" y="372" text-anchor="middle" class="svg-sub" font-size="10">Setting of</text>
+          <text x="585" y="387" text-anchor="middle" class="svg-sub" font-size="10">response level</text>
+          <text x="585" y="402" text-anchor="middle" class="svg-sub" font-size="10">of filter</text>
+          <rect x="520" y="435" width="130" height="65" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="585" y="472" text-anchor="middle" class="svg-label" font-size="12">Receiver 1.1</text>
+          <rect x="520" y="525" width="130" height="65" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="585" y="562" text-anchor="middle" class="svg-label" font-size="12">Receiver 1.11</text>
+        </g>
+
+        <!-- 8. 복조 PCB (DEM PCB 상·하) -->
+        <g class="node-group" data-fnode="dem_pcb">
+          <rect class="node-box" x="765" y="315" width="170" height="90" style="stroke:var(--rx)"/>
+          <text x="850" y="340" text-anchor="middle" class="svg-label" font-size="12">복조 PCB (DEM PCB)</text>
+          <rect x="782" y="352" width="136" height="40" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="850" y="377" text-anchor="middle" class="svg-label" font-size="11.5">Demodulator 1</text>
+
+          <rect class="node-box" x="765" y="615" width="170" height="90" style="stroke:var(--rx)"/>
+          <text x="850" y="640" text-anchor="middle" class="svg-label" font-size="12">복조 PCB (DEM PCB)</text>
+          <rect x="782" y="652" width="136" height="40" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="850" y="677" text-anchor="middle" class="svg-label" font-size="11.5">Demodulator 1.1</text>
+        </g>
+
+        <!-- 9. 수신2_PCB (R2 PCB) -->
+        <g class="node-group" data-fnode="r2_pcb">
+          <rect class="node-box" x="765" y="425" width="170" height="175" style="stroke:var(--rx)"/>
+          <text x="850" y="446" text-anchor="middle" class="svg-label" font-size="12">수신2_PCB (R2 PCB)</text>
+          <rect x="782" y="458" width="136" height="50" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="850" y="488" text-anchor="middle" class="svg-label" font-size="12">Receiver 2.1</text>
+          <rect x="782" y="528" width="136" height="50" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="850" y="558" text-anchor="middle" class="svg-label" font-size="12">Receiver 2.11</text>
+        </g>
+
+        <!-- 10. 계전기_PCB (Rel. PCB) -->
+        <g class="node-group" data-fnode="rel_pcb">
+          <rect class="node-box" x="975" y="425" width="175" height="175" style="stroke:var(--rx)"/>
+          <text x="1062" y="446" text-anchor="middle" class="svg-label" font-size="12">계전기_PCB (Rel. PCB)</text>
+          <rect x="992" y="458" width="141" height="52" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="1062" y="481" text-anchor="middle" class="svg-label" font-size="12">GF_1</text>
+          <text x="1062" y="499" text-anchor="middle" class="svg-term">Pick-up/drop-out delay</text>
+          <rect x="992" y="528" width="141" height="52" rx="6" fill="var(--surface-2)" stroke="var(--border)"/>
+          <text x="1062" y="551" text-anchor="middle" class="svg-label" font-size="12">GF_2</text>
+          <text x="1062" y="569" text-anchor="middle" class="svg-term">Pick-up/drop-out delay</text>
+          <text x="1105" y="762" text-anchor="middle" class="svg-sub" font-size="11">to interlocking logic (연동장치)</text>
+        </g>
+
+        <!-- 하단 PCB 약어 범례 -->
+        <g class="node-group" data-fnode="pcb_legend">
+          <rect class="node-box" x="30" y="772" width="1140" height="55" rx="8"/>
+          <text x="50" y="795" class="svg-sub" font-size="10.5">A-PCB: 증폭·필터 보드 | DEM PCB: 복조 보드 | LZB: 연속열차자동제어 | R1 PCB: 수신-1 보드</text>
+          <text x="50" y="814" class="svg-sub" font-size="10.5">R2 PCB: 수신-2 보드 | Rel. PCB: 계전기 보드 (GF_1/GF_2) | TC PCB: 텔레그램전환 보드 | Tr. PCB: 송신 보드</text>
+        </g>
+      </svg>
+
     </div>
 
-    <div class="legend">
+    <div id="legendBox" class="legend">
       <div class="leg-item"><span class="leg-dot" style="background:var(--ctrl)"></span>제어 DC24V</div>
       <div class="leg-item"><span class="leg-dot" style="background:var(--motor)"></span>모터 AC110V</div>
       <div class="leg-item"><span class="leg-dot" style="background:var(--ind)"></span>표시 DC60V</div>
@@ -1153,7 +1420,213 @@
 
   /* 상단 전체보기 & 오프라인 서비스워커 등록 */
   const topFitBtn = document.getElementById('topFitBtn');
-  if (topFitBtn) topFitBtn.addEventListener('click', () => setMode('all'));
+  
+  /* ==================== FTGS Diagram 데이터 & 전환 로직 ==================== */
+  const FTGS_NODES = {
+    track_sbond: {
+      tag: '현장 · 궤도/S-bond',
+      color: 'var(--tx)',
+      title: 'Track (궤도) & S-bond',
+      desc: '송신측 S-bond를 통해 가청주파수(AF) 궤도 신호를 레일에 인가하고, 수신측 S-bond에서 해당 주파수 신호를 검출해 열차 점유 여부를 판별합니다.',
+      terms: ['S-bond (송신)', 'S-bond (수신)', 'Track 레일'],
+      basis: '무절연 가청주파수 궤도회로(FTGS)에서 인접 궤도회로 간 주파수 분리를 위해 S-bond 동조 회로를 사용합니다.'
+    },
+    cb_tx: {
+      tag: '현장 · 송신측 C/B',
+      color: 'var(--tx)',
+      title: 'C/B (송신측 정합·레벨조정 박스)',
+      desc: '기계실 증폭&필터 PCB에서 나온 송신 신호를 현장 레일 임피던스에 맞게 레벨 조정·튜닝(Level setting, tuning and changeover)하여 S-bond로 전달합니다.',
+      terms: ['C/B (송신)', 'Level setting', 'Tuning & Changeover'],
+      basis: '레일과 케이블 간 임피던스 부정합 손실을 줄이고 궤도 전압을 규격 범위로 유지합니다.'
+    },
+    cb_rx: {
+      tag: '현장 · 수신측 C/B',
+      color: 'var(--rx)',
+      title: 'C/B (수신측 정합·레벨조정 박스)',
+      desc: '수신측 S-bond에서 검출된 미약한 궤도 신호를 적정 레벨로 정합·조정하여 케이블을 통해 기계실 수신1_PCB로 보냅니다.',
+      terms: ['C/B (수신)', 'Level setting', 'Tuning & Changeover'],
+      basis: '궤도 길이와 도상 저항 변화에 따른 수신 감도를 현장에서 최적화합니다.'
+    },
+    a_pcb: {
+      tag: '기계실 · 증폭&필터 PCB',
+      color: 'var(--tx)',
+      title: '증폭&필터 PCB (A PCB)',
+      desc: '송신 PCB(Tr. PCB)에서 생성된 반송 신호를 Amplifier로 증폭하고 Filter로 불필요한 고조파를 제거한 뒤 현장 C/B로 송출합니다.',
+      terms: ['A-PCB', 'Amplifier (증폭기)', 'Filter (필터)'],
+      basis: '타 궤도 주파수 및 귀선전류 노이즈 간섭을 억제하고 정격 송신 출력을 확보합니다.'
+    },
+    tr_pcb: {
+      tag: '기계실 · 송신 PCB',
+      color: 'var(--tx)',
+      title: '송신 PCB (Tr. PCB)',
+      desc: 'FTGS 궤도회로에 할당된 고유 반송주파수 및 변조 신호(Transmitter)를 생성해 증폭&필터 PCB로 보냅니다.',
+      terms: ['Tr. PCB', 'Transmitter'],
+      basis: '이중계/고유 코드 변조를 통해 외부 잡음 신호에 의한 오동작을 방지합니다.'
+    },
+    tc_pcb: {
+      tag: '기계실 · 텔레그램전환 PCB',
+      color: 'var(--lzb)',
+      title: '텔레그램전환 PCB (TC PCB)',
+      desc: '연속열차자동제어(LZB)와 연계해 LZB 텔레그램 송출로 전환하고, 수신1_PCB로부터 "Track occupied(궤도 점유)" 상태 신호를 받습니다.',
+      terms: ['TC PCB', 'from/to LZB', 'Track occupied indication'],
+      basis: 'LZB 구간에서 궤도 점유 상태에 따라 속도·정지 지령 텔레그램을 안전하게 절체합니다.'
+    },
+    pwr_supply: {
+      tag: '기계실 · 전원공급장치',
+      color: 'var(--pwr)',
+      title: 'Power supply (UPS → 230VAC / 12VDC, 5VDC)',
+      desc: '연동전원(UPS)으로부터 AC 230V를 받아 내부 로직 및 송수신 PCB 동작용 DC 12V, DC 5V를 각 보드에 안정적으로 공급합니다.',
+      terms: ['입력 230 VAC (UPS)', '출력 12 VDC · 5 VDC'],
+      basis: '정전 시에도 UPS 무정전 전원을 통해 궤도 점유 검지 및 연동 출력을 유지합니다.'
+    },
+    r1_pcb: {
+      tag: '기계실 · 수신1_PCB',
+      color: 'var(--rx)',
+      title: '수신1_PCB (R1 PCB)',
+      desc: '현장 수신 C/B에서 들어온 신호의 필터 응답 레벨(Setting of response level of filter)을 조정하고, 2중 수신기(Receiver 1.1 / 1.11)로 1차 수신 처리합니다.',
+      terms: ['R1 PCB', 'Receiver 1.1', 'Receiver 1.11', 'Filter Response Level'],
+      basis: '1.1 / 1.11 이중화 채널로 단일 보드 고장 시 안전측(Fail-Safe) 점유 출력을 보장합니다.'
+    },
+    dem_pcb: {
+      tag: '기계실 · 복조 PCB',
+      color: 'var(--rx)',
+      title: '복조 PCB (DEM PCB)',
+      desc: '상·하단 두 개의 복조 보드(Demodulator 1, Demodulator 1.1)가 수신1_PCB의 변조 신호를 복조해 수신2_PCB(Receiver 2.1 / 2.11)로 전달합니다.',
+      terms: ['DEM PCB', 'Demodulator 1', 'Demodulator 1.1'],
+      basis: '지정된 변조 코드가 정확히 복조될 때만 다음 단으로 통과시켜 외란 신호를 차단합니다.'
+    },
+    r2_pcb: {
+      tag: '기계실 · 수신2_PCB',
+      color: 'var(--rx)',
+      title: '수신2_PCB (R2 PCB)',
+      desc: '수신1과 복조 PCB에서 검증된 신호를 Receiver 2.1과 Receiver 2.11에서 최종 비교·판정하여 계전기_PCB(GF_1, GF_2)를 구동합니다.',
+      terms: ['R2 PCB', 'Receiver 2.1', 'Receiver 2.11'],
+      basis: '2채널(2.1 / 2.11) 교차 검증을 거쳐 오낙하 및 오여자 가능성을 제거합니다.'
+    },
+    rel_pcb: {
+      tag: '기계실 · 계전기_PCB',
+      color: 'var(--rx)',
+      title: '계전기_PCB (Rel. PCB · GF_1 / GF_2)',
+      desc: '투입/복구 지연회로(Pick-up and drop-out delay)를 거친 안전 계전기 GF_1, GF_2가 동작하여 연동장치(to interlocking logic)로 궤도 비점유/점유 정보를 출력합니다.',
+      terms: ['Rel. PCB', 'GF_1', 'GF_2', 'to interlocking logic'],
+      basis: '순간적인 외란으로 궤도가 흔들리지 않도록 지연회로를 적용하며, 출력은 연동장치 안전 로직과 직결됩니다.'
+    },
+    pcb_legend: {
+      tag: '약어 범례 · FTGS',
+      color: 'var(--ink)',
+      title: 'FTGS 보드 약어 정리',
+      desc: 'A-PCB(증폭·필터), DEM PCB(복조), LZB(연속열차자동제어), R1 PCB(수신1), R2 PCB(수신2), Rel. PCB(계전기), TC PCB(텔레그램전환), Tr. PCB(송신)로 구성됩니다.',
+      terms: ['A-PCB', 'DEM PCB', 'LZB', 'R1/R2 PCB', 'Rel. PCB', 'TC/Tr. PCB'],
+      basis: '현장 한글 블록 다이어그램과 영문 표준 도면 명칭을 함께 표기했습니다.'
+    }
+  };
+
+  let currentEquip = 'switch';
+  const diagSwitch = document.getElementById('diagram');
+  const diagFtgs = document.getElementById('diagramFtgs');
+  const modeBarSwitch = document.getElementById('modeBarSwitch');
+  const modeBarFtgs = document.getElementById('modeBarFtgs');
+  const headerTitle = document.getElementById('headerTitle');
+  const legendBox = document.getElementById('legendBox');
+  const equipTabs = document.querySelectorAll('.equip-tab');
+  const fmodeChips = document.querySelectorAll('[data-fmode]');
+
+  const FTGS_FOCUS = {
+    all: [0, 0, 1200, 840],
+    tx: [200, 25, 290, 600],
+    rx: [490, 25, 680, 750],
+    pwr: [220, 480, 730, 310],
+    lzb: [35, 415, 510, 260]
+  };
+
+  function setFtgsMode(mode) {
+    fmodeChips.forEach(c => c.classList.toggle('active', c.dataset.fmode === mode));
+    diagFtgs.querySelectorAll('.wire-flow').forEach(f => {
+      const groups = (f.dataset.fgroups || '').split(' ');
+      f.classList.toggle('on', groups.includes(mode));
+    });
+    const box = FTGS_FOCUS[mode];
+    if (box) focusRect(box[0], box[1], box[2], box[3], true);
+  }
+
+  fmodeChips.forEach(chip => {
+    chip.addEventListener('click', () => setFtgsMode(chip.dataset.fmode));
+  });
+
+  function switchEquip(equip) {
+    currentEquip = equip;
+    equipTabs.forEach(t => t.classList.toggle('active', t.dataset.equip === equip));
+    closeSheet();
+    if (equip === 'switch') {
+      diagSwitch.classList.remove('hidden');
+      diagFtgs.classList.add('hidden');
+      modeBarSwitch.style.display = 'flex';
+      modeBarFtgs.style.display = 'none';
+      headerTitle.textContent = '⚡ 선로전환기 전원·제어 계통도';
+      legendBox.innerHTML = `
+        <div class="leg-item"><span class="leg-dot" style="background:var(--ctrl)"></span>제어 DC24V</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--motor)"></span>모터 AC110V</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--ind)"></span>표시 DC60V</div>`;
+      setMode('all');
+    } else {
+      diagSwitch.classList.add('hidden');
+      diagFtgs.classList.remove('hidden');
+      modeBarSwitch.style.display = 'none';
+      modeBarFtgs.style.display = 'flex';
+      headerTitle.textContent = '🛤️ FTGS Diagram (궤도회로)';
+      legendBox.innerHTML = `
+        <div class="leg-item"><span class="leg-dot" style="background:var(--tx)"></span>송신·궤도</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--rx)"></span>수신·복조</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--pwr)"></span>전원 230V/12V·5V</div>
+        <div class="leg-item"><span class="leg-dot" style="background:var(--lzb)"></span>LZB</div>`;
+      setFtgsMode('all');
+    }
+  }
+
+  equipTabs.forEach(tab => {
+    tab.addEventListener('click', () => switchEquip(tab.dataset.equip));
+  });
+
+  diagFtgs.querySelectorAll('.node-group').forEach(g => {
+    g.addEventListener('click', (e) => {
+      if (movedDist > 8) return;
+      e.stopPropagation();
+      const id = g.dataset.fnode;
+      const data = FTGS_NODES[id];
+      if (!data) return;
+      diagFtgs.querySelectorAll('.node-group').forEach(n => n.classList.toggle('selected', n.dataset.fnode === id));
+      const tagEl = document.getElementById('sheetTag');
+      tagEl.textContent = data.tag;
+      tagEl.style.background = data.color;
+      tagEl.style.color = '#fff';
+      document.getElementById('sheetTitle').textContent = data.title;
+      document.getElementById('sheetDesc').textContent = data.desc;
+      document.getElementById('sheetBasis').textContent = data.basis;
+      const termsWrap = document.getElementById('sheetTerms');
+      termsWrap.innerHTML = '';
+      data.terms.forEach(t => {
+        const span = document.createElement('span');
+        span.className = 'term-pill';
+        span.textContent = t;
+        termsWrap.appendChild(span);
+      });
+      backdrop.classList.add('open');
+      sheet.classList.add('open');
+      sheet.setAttribute('aria-hidden', 'false');
+    });
+  });
+
+  if (topFitBtn) {
+    topFitBtn.onclick = () => {
+      if (currentEquip === 'switch') setMode('all');
+      else setFtgsMode('all');
+    };
+  }
+  document.getElementById('zoomResetBtn').onclick = () => {
+    if (currentEquip === 'switch') focusRect(0, 0, 1200, 820, true);
+    else focusRect(0, 0, 1200, 840, true);
+  };
+
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
