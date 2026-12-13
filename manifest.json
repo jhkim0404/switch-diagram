@@ -1,6 +1,6 @@
 {
-  "name": "선로전환기 계통도 · 전원흐름도",
-  "short_name": "계통도",
+  "name": "신호시스템 개통도 · 총괄 & 파트별",
+  "short_name": "신호개통도",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f3f5f8",
