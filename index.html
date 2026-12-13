@@ -703,13 +703,10 @@
       const lastLimit = n.y + n.h - 8;
       const shift = Math.max(0, rows[rows.length - 1] - lastLimit);
       const avail = n.w - 14;
-      const titleT = el('text', { x: cx, y: rows[0] - shift, 'text-anchor': 'middle', class: 'svg-title' }, n.title);
-      g.appendChild(titleT); fitLabel(titleT, avail, 14);
-      const subT = el('text', { x: cx, y: rows[1] - shift, 'text-anchor': 'middle', class: 'svg-sub' }, n.sub);
-      g.appendChild(subT); fitLabel(subT, avail, 11.5);
+      g.appendChild(el('text', { x: cx, y: rows[0] - shift, 'text-anchor': 'middle', class: 'svg-title' }, n.title));
+      g.appendChild(el('text', { x: cx, y: rows[1] - shift, 'text-anchor': 'middle', class: 'svg-sub' }, n.sub));
       if (n.spec) {
-        const specT = el('text', { x: cx, y: rows[2] - shift, 'text-anchor': 'middle', class: 'svg-spec' }, n.spec);
-        g.appendChild(specT); fitLabel(specT, avail, 11);
+        g.appendChild(el('text', { x: cx, y: rows[2] - shift, 'text-anchor': 'middle', class: 'svg-spec' }, n.spec));
       }
       g.addEventListener('click', (e) => {
         if (movedDist > 8) return;
@@ -717,6 +714,11 @@
         openPopup(n, g);
       });
       svg.appendChild(g);
+      /* 문서에 붙은 뒤에야 글자 폭을 잴 수 있으므로 여기서 압축 적용 */
+      g.querySelectorAll('text').forEach(t => {
+        const cls = t.getAttribute('class');
+        fitLabel(t, avail, cls === 'svg-title' ? 14 : cls === 'svg-sub' ? 11.5 : 11);
+      });
     });
 
     closeSheet();
